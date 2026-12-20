@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cosplay Mini Game</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #16141f; color: #f5f3ff; margin: 0; padding: 20px; }
+    .app { max-width: 480px; margin: 0 auto; background: #231f33; border-radius: 16px; padding: 20px; }
+    .bar { height: 12px; background: #3b3554; border-radius: 999px; overflow: hidden; margin: 8px 0 16px; }
+    .fill { height: 100%; background: #a855f7; transition: width .25s; }
+    .stage { background: #181524; border-radius: 12px; padding: 24px; text-align: center; margin-bottom: 16px; }
+    .avatar { width: 96px; height: 96px; border-radius: 50%; margin: 0 auto 12px; display: grid; place-items: center; font-size: 40px; border: 4px solid #f472b6; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    button { background: #7c3aed; color: #fff; border: 0; border-radius: 10px; padding: 9px 12px; cursor: pointer; font-weight: 600; }
+    button.sec { background: #3b3554; }
+    .admin { margin-top: 14px; padding: 12px; border: 1px dashed #c084fc; border-radius: 12px; display: none; }
+    .admin.open { display: block; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h2>Cosplay Studio</h2>
+    <div>Năng lượng: <span id="energyText">100</span>/100 | Điểm: <span id="scoreText">0</span></div>
+    <div class="bar"><div class="fill" id="energyBar" style="width:100%"></div></div>
+
+    <div class="stage">
+      <div class="avatar" id="avatar" style="background:#ec4899">✨</div>
+      <div id="outfitLabel">Trang phục: Học đường</div>
+      <div id="hairLabel">Tóc: Hồng pastel</div>
+    </div>
+
+    <div class="row">
+      <button onclick="setOutfit('Học đường', '🎀')">Học đường</button>
+      <button onclick="setOutfit('Cyberpunk', '🕶️')">Cyberpunk</button>
+      <button onclick="setOutfit('Cổ trang', '🏮')">Cổ trang</button>
+    </div>
+
+    <div class="row">
+      <button class="sec" onclick="setHair('Hồng pastel', '#ec4899')">Tóc hồng</button>
+      <button class="sec" onclick="setHair('Xanh băng', '#38bdf8')">Tóc xanh</button>
+      <button class="sec" onclick="setHair('Vàng nắng', '#facc15')">Tóc vàng</button>
+    </div>
+
+    <div class="row">
+      <button onclick="pose()">Chụp ảnh (-20 năng lượng)</button>
+      <button class="sec" onclick="toggleAdmin()">Admin Menu</button>
+    </div>
+
+    <div class="admin" id="adminPanel">
+      <strong>Menu Admin</strong>
+      <div class="row" style="margin-top:8px">
+        <button onclick="setEnergy(100)">Full năng lượng</button>
+        <button onclick="addScore(500)">+500 điểm</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let energy = 100, score = 0, outfit = 'Học đường', prop = '🎀', hair = 'Hồng pastel';
+    function render() {
+      document.getElementById('energyText').textContent = energy;
+      document.getElementById('energyBar').style.width = energy + '%';
+      document.getElementById('scoreText').textContent = score;
+      document.getElementById('outfitLabel').textContent = 'Trang phục: ' + outfit;
+      document.getElementById('hairLabel').textContent = 'Tóc: ' + hair;
+      document.getElementById('avatar').textContent = prop;
+    }
+    function setOutfit(name, icon) { outfit = name; prop = icon; render(); }
+    function setHair(name, color) { hair = name; document.getElementById('avatar').style.background = color; render(); }
+    function pose() {
+      if (energy < 20) return alert('Hết năng lượng rồi! Mở Admin Menu để nạp thêm nhé.');
+      energy -= 20; score += 100; render();
+    }
+    function toggleAdmin() { document.getElementById('adminPanel').classList.toggle('open'); }
+    function setEnergy(v) { energy = v; render(); }
+    function addScore(v) { score += v; render(); }
+    render();
+  </script>
+</body>
+</html>
