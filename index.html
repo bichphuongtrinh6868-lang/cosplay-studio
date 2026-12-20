@@ -1,175 +1,1432 @@
+```html
 <!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cosplay Studio</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Trắc Nghiệm Vui Nhộn & Tủ Đồ Chibi</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
   <style>
-    :root { --bg: #120f1d; --card: #1f1a30; --accent: #ec4899; --accent2: #8b5cf6; --text: #f8f7ff; --muted: #b7b0d1; }
-    * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, sans-serif; background: radial-gradient(circle at top, #2a1d4a, var(--bg) 60%); color: var(--text); padding: 16px; }
-    .app { max-width: 480px; margin: 0 auto; display: grid; gap: 14px; }
-    .card { background: var(--card); border: 1px solid rgba(255,255,255,.08); border-radius: 18px; padding: 16px; }
-    .hud { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
-    .stat { background: rgba(0,0,0,.25); border-radius: 12px; padding: 10px 6px; }
-    .stat b { display: block; font-size: 18px; color: #f9a8d4; }
-    .energy-bar { height: 10px; background: rgba(255,255,255,.12); border-radius: 999px; overflow: hidden; margin-top: 8px; }
-    .energy-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #38bdf8, #ec4899); transition: width .25s; }
-    .stage { position: relative; height: 240px; border-radius: 16px; background: linear-gradient(180deg, #2e1f47, #171226); display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; border: 1px solid rgba(255,255,255,.12); }
-    .aura { position: absolute; width: 170px; height: 170px; border-radius: 50%; filter: blur(26px); opacity: .55; transition: background .3s; }
-    .char { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 4px; transition: transform .2s; }
-    .char.pop { transform: scale(1.06); }
-    .hair-back { width: 112px; height: 116px; border-radius: 56px 56px 26px 26px; position: absolute; top: -10px; z-index: 1; transition: background .25s; }
-    .head { position: relative; z-index: 2; width: 78px; height: 82px; border-radius: 40px; background: #ffe4d6; display: grid; place-items: center; font-size: 26px; box-shadow: inset 0 -6px 0 rgba(0,0,0,.08); }
-    .outfit { position: relative; z-index: 2; width: 118px; height: 74px; border-radius: 26px 26px 14px 14px; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 24px; font-weight: 700; box-shadow: 0 8px 20px rgba(0,0,0,.35); }
-    .prop { position: relative; z-index: 3; margin-top: 6px; font-size: 13px; padding: 4px 12px; border-radius: 999px; background: rgba(0,0,0,.45); }
-    .group-title { font-size: 13px; color: var(--muted); margin: 0 0 8px; font-weight: 600; }
-    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
-    button { border: 0; border-radius: 12px; padding: 10px 8px; font-weight: 600; color: var(--text); background: #332a52; cursor: pointer; transition: transform .1s, background .2s; }
-    button:active { transform: scale(.97); }
-    button.active { background: linear-gradient(135deg, var(--accent), var(--accent2)); box-shadow: 0 4px 14px rgba(236,72,153,.35); }
-    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .snap { background: linear-gradient(135deg, #f43f5e, #a855f7); }
-    .gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .shot { background: rgba(0,0,0,.28); border-radius: 12px; padding: 8px; text-align: center; font-size: 12px; border: 1px solid rgba(255,255,255,.08); }
-    .msg { font-size: 13px; color: #fbcfe8; min-height: 18px; text-align: center; }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Nunito', sans-serif;
+    }
+    body {
+      background: linear-gradient(135deg, #ffe4e6 0%, #fef3c7 50%, #e0f2fe 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .btn-candy { transition: transform 0.12s ease, box-shadow 0.12s ease; }
+    .btn-candy:active { transform: translateY(3px) scale(0.97); }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px) rotate(-1deg); }
+      40% { transform: translateX(8px) rotate(1deg); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+    .animate-shake { animation: shake 0.45s cubic-bezier(.36,.07,.19,.97) both; }
+    @keyframes popIn {
+      0% { transform: scale(0.85); opacity: 0; }
+      70% { transform: scale(1.04); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop { animation: popIn 0.3s ease-out forwards; }
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    .animate-float { animation: float 3.2s ease-in-out infinite; }
+    .confetti-piece {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      pointer-events: none;
+      z-index: 100;
+      animation: confettiFall 1.3s ease-out forwards;
+    }
+    @keyframes confettiFall {
+      0% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) rotate(720deg) scale(0.4); opacity: 0; }
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body>
-  <div class="app">
-    <div class="card">
-      <div class="hud">
-        <div class="stat"><span style="font-size:12px;color:var(--muted)">Điểm</span><b id="score">0</b></div>
-        <div class="stat"><span style="font-size:12px;color:var(--muted)">Ảnh đã chụp</span><b id="shots">0</b></div>
-        <div class="stat"><span style="font-size:12px;color:var(--muted)">Năng lượng</span><b id="energyText">100/100</b></div>
-      </div>
-      <div class="energy-bar"><div class="energy-fill" id="energyBar"></div></div>
-    </div>
+<body class="text-slate-800 pb-20">
 
-    <div class="card">
-      <div class="stage">
-        <div class="aura" id="aura"></div>
-        <div class="char" id="char">
-          <div class="hair-back" id="hairBack"></div>
-          <div class="head">｡•ᴗ•｡</div>
-          <div class="outfit" id="outfitBox">🎀</div>
-          <div class="prop" id="propBadge">Sẵn sàng lên sân khấu</div>
+  <div class="max-w-md mx-auto min-h-screen flex flex-col px-3 pt-2.5 pb-6 relative">
+
+    <!-- Thanh trạng thái trên cùng -->
+    <header class="sticky top-2 z-30 bg-white/95 backdrop-blur-md rounded-2xl shadow-lg border-2 border-pink-200 px-2.5 py-2 flex items-center justify-between gap-1.5 mb-3">
+      <button id="btnOpenAccount" class="btn-candy flex items-center gap-1 bg-indigo-50 hover:bg-indigo-100 border-2 border-indigo-200 rounded-xl px-2 py-1 text-indigo-700 font-black text-xs max-w-[110px]">
+        <span class="text-sm shrink-0">👤</span>
+        <span id="uiUserName" class="truncate">Khách</span>
+      </button>
+
+      <button id="btnBuyHeartTop" class="btn-candy flex items-center gap-1 bg-rose-50 hover:bg-rose-100 border-2 border-rose-200 rounded-xl px-2 py-1 text-rose-600 font-extrabold text-sm shadow-sm">
+        <span class="text-base">❤️</span>
+        <span id="uiHearts">5</span>
+        <span class="text-[10px] bg-rose-500 text-white rounded-full w-4 h-4 flex items-center justify-center font-black">+</span>
+      </button>
+
+      <div class="flex items-center gap-1 bg-amber-50 border-2 border-amber-200 rounded-xl px-2 py-1 text-amber-600 font-extrabold text-sm shadow-sm">
+        <span class="text-base">🪙</span>
+        <span id="uiCoins">100</span>
+      </div>
+
+      <button id="btnSoundToggle" class="btn-candy w-8 h-8 rounded-xl bg-purple-50 border-2 border-purple-200 flex items-center justify-center text-base shadow-sm shrink-0" aria-label="Bật tắt âm thanh">
+        🔊
+      </button>
+    </header>
+
+    <!-- ========================================== -->
+    <!-- MÀN HÌNH 1: CHƠI ĐỐ VÔ TẬN -->
+    <!-- ========================================== -->
+    <section id="screenQuiz" class="flex-1 flex flex-col gap-3 animate-pop">
+      <div class="bg-white/95 rounded-3xl p-3 shadow-lg border-2 border-pink-200 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div id="quizAvatarContainer" class="w-16 h-24 rounded-2xl bg-gradient-to-b from-sky-100 to-pink-100 border-2 border-pink-200 overflow-hidden shrink-0 flex items-center justify-center animate-float"></div>
+          <div>
+            <span class="inline-block text-[11px] font-black bg-sky-100 text-sky-700 px-2.5 py-0.5 rounded-full">∞ Chế độ Vô Tận</span>
+            <p class="text-xs font-extrabold text-slate-600 mt-1">Đúng: <span class="text-amber-500">+10 🪙</span> • Sai: <span class="text-rose-500">-1 ❤️</span></p>
+            <p class="text-[11px] font-bold text-slate-400">Chơi mãi không bao giờ hết!</p>
+          </div>
+        </div>
+        <button id="btnUseHint" class="btn-candy bg-amber-400 hover:bg-amber-300 text-amber-950 font-black text-xs px-3 py-2.5 rounded-2xl shadow-[0_3px_0_#b45309] flex flex-col items-center leading-tight shrink-0">
+          <span>💡 Gợi ý</span>
+          <span class="text-[10px] mt-0.5">50 xu</span>
+        </button>
+      </div>
+
+      <div class="bg-white rounded-3xl p-4 shadow-lg border-2 border-pink-200">
+        <h2 id="quizQuestionText" class="text-lg font-black text-slate-800 leading-snug min-h-[3.5rem] flex items-center">
+          Đang chuẩn bị câu hỏi...
+        </h2>
+        <div id="quizHintBox" class="hidden mt-3 bg-amber-50 border-2 border-amber-300 rounded-xl p-2.5 text-xs font-bold text-amber-800 flex items-start gap-2">
+          <span class="text-base">✨</span>
+          <span id="quizHintText"></span>
         </div>
       </div>
-      <p class="msg" id="msg">Chọn set đồ & màu tóc khớp chủ đề để nhận điểm combo!</p>
 
-      <p class="group-title">Trang phục</p>
-      <div class="grid" id="outfitBtns"></div>
+      <div id="quizOptionsContainer" class="flex flex-col gap-2.5"></div>
 
-      <p class="group-title">Màu tóc</p>
-      <div class="grid" id="hairBtns"></div>
+      <div id="quizFeedbackBox" class="hidden rounded-2xl p-3.5 border-2 shadow-md animate-pop">
+        <div class="flex items-start gap-2">
+          <span id="quizFeedbackIcon" class="text-2xl">🎉</span>
+          <div class="flex-1">
+            <p id="quizFeedbackTitle" class="font-black text-base"></p>
+            <p id="quizFeedbackDesc" class="text-sm font-bold text-slate-700 mt-0.5"></p>
+          </div>
+        </div>
+        <button id="btnNextQuestion" class="btn-candy hidden mt-3 w-full py-3 rounded-xl bg-emerald-500 text-white font-black text-base shadow-[0_4px_0_#047857]">
+          Câu tiếp theo ➡️
+        </button>
+      </div>
+    </section>
 
-      <div class="actions">
-        <button class="snap" onclick="takePhoto()">📸 Chụp ảnh (-25 NL)</button>
-        <button onclick="restEnergy()">⚡ Nghỉ ngơi (+40 NL)</button>
+    <!-- ========================================== -->
+    <!-- MÀN HÌNH 2: TỦ ĐỒ CHIBI TOÀN THÂN -->
+    <!-- ========================================== -->
+    <section id="screenSkin" class="hidden flex-1 flex flex-col gap-2.5 animate-pop">
+      <div class="bg-white rounded-3xl p-2.5 shadow-lg border-2 border-purple-200 flex flex-col items-center relative">
+        <div class="w-full flex items-center justify-between px-1 mb-1">
+          <span class="text-xs font-black text-purple-600 bg-purple-50 px-2.5 py-0.5 rounded-full">✨ Tủ Đồ Chibi Toàn Thân</span>
+          <button id="btnRandomAvatar" class="btn-candy text-xs font-black bg-pink-100 text-pink-600 px-2.5 py-1 rounded-full border border-pink-200">
+            🎲 Phối ngẫu nhiên
+          </button>
+        </div>
+
+        <div class="w-48 h-64 rounded-2xl border-4 border-white shadow-inner flex items-center justify-center overflow-hidden relative">
+          <div id="skinAvatarPreview" class="w-full h-full flex items-center justify-center"></div>
+        </div>
+
+        <p class="text-[11px] font-bold text-slate-500 mt-1">Tách riêng <span class="text-purple-600 font-black">Áo & Quần/Váy</span> • 14 màu da <span class="text-emerald-600 font-black">MIỄN PHÍ 100%</span></p>
+      </div>
+
+      <div class="bg-white rounded-3xl p-3 shadow-lg border-2 border-purple-200 flex-1 flex flex-col">
+        <div id="skinCategoryTabs" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-2 mb-2 border-b border-slate-100"></div>
+        <div id="skinOptionsArea" class="flex-1 flex flex-col gap-3 overflow-y-auto max-h-[38vh] pr-0.5"></div>
+      </div>
+    </section>
+
+    <!-- Thanh điều hướng dưới cùng -->
+    <nav class="fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t-2 border-pink-200 shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
+      <div class="max-w-md mx-auto grid grid-cols-2 gap-2 px-3 py-1.5">
+        <button data-nav="quiz" class="nav-btn btn-candy flex items-center justify-center gap-2 py-2 rounded-2xl bg-pink-50 text-pink-600 font-black text-sm">
+          <span class="text-xl leading-none">🎮</span>
+          <span>Chơi Đố</span>
+        </button>
+        <button data-nav="skin" class="nav-btn btn-candy flex items-center justify-center gap-2 py-2 rounded-2xl text-slate-500 font-bold text-sm">
+          <span class="text-xl leading-none">👗</span>
+          <span>Tủ Đồ Chibi</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Modal Đăng nhập bằng Tên & Sao lưu -->
+    <div id="loginModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-white rounded-3xl p-5 max-w-xs w-full shadow-2xl border-4 border-pink-200 text-center animate-pop">
+        <div class="text-4xl mb-1">🌟</div>
+        <h3 class="text-xl font-black text-slate-800">Đăng Nhập Bằng Tên</h3>
+        <p class="text-xs font-bold text-slate-500 mt-1 mb-3">
+          Nhập tên của cậu để lưu xu, tim, quần áo và nhân vật Chibi trên máy này. Đổi tên khác để tạo tài khoản mới!
+        </p>
+
+        <input id="loginNameInput" type="text" maxlength="24" placeholder="Ví dụ: Bông, Minh, ChibiCute..."
+          class="w-full px-3.5 py-2.5 rounded-2xl border-2 border-pink-300 focus:border-purple-500 outline-none font-extrabold text-center text-slate-800 bg-pink-50/40 mb-3" />
+
+        <button id="btnConfirmLogin" class="btn-candy w-full py-3 rounded-2xl bg-gradient-to-r from-pink-500 to-purple-500 text-white font-black text-base shadow-[0_4px_0_#9d174d] mb-2">
+          🚀 Vào Chơi Ngay
+        </button>
+
+        <div class="grid grid-cols-2 gap-2 mt-2 pt-2 border-t border-slate-100">
+          <button id="btnExportCode" class="btn-candy py-2 rounded-xl bg-sky-50 border border-sky-200 text-sky-700 font-black text-[11px]">
+            📋 Sao lưu mã
+          </button>
+          <button id="btnImportCode" class="btn-candy py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 font-black text-[11px]">
+            📥 Nhập mã cũ
+          </button>
+        </div>
+
+        <p class="text-[10px] font-bold text-slate-400 mt-2.5 leading-snug">
+          * Dữ liệu lưu trong trình duyệt của máy này. Đổi máy hoặc đổi link hãy bấm "Sao lưu mã" nhé!
+        </p>
       </div>
     </div>
 
-    <div class="card">
-      <p class="group-title">Album Cosplay (tự lưu trên máy)</p>
-      <div class="gallery" id="gallery"></div>
+    <!-- Modal chung -->
+    <div id="modalOverlay" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-white rounded-3xl p-5 max-w-xs w-full shadow-2xl border-4 border-pink-200 text-center animate-pop">
+        <div id="modalIcon" class="text-5xl mb-2">✨</div>
+        <h3 id="modalTitle" class="text-xl font-black text-slate-800"></h3>
+        <p id="modalMessage" class="text-sm font-bold text-slate-600 mt-1 mb-3"></p>
+        <div id="modalCustomContent" class="mb-3"></div>
+        <div id="modalButtons" class="flex flex-col gap-2"></div>
+      </div>
     </div>
+
+    <!-- Toast -->
+    <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-slate-900/90 text-white text-xs font-black px-4 py-2 rounded-full shadow-xl whitespace-nowrap"></div>
+
   </div>
 
   <script>
-    const OUTFITS = [
-      { id: 'school', name: 'Học đường', icon: '🎀', color: '#3b82f6', match: 'pink' },
-      { id: 'cyber', name: 'Cyber', icon: '🕶️', color: '#06b6d4', match: 'cyan' },
-      { id: 'royal', name: 'Cổ trang', icon: '🏮', color: '#e11d48', match: 'gold' }
-    ];
-    const HAIRS = [
-      { id: 'pink', name: 'Hồng phấn', color: '#f472b6' },
-      { id: 'cyan', name: 'Xanh băng', color: '#38bdf8' },
-      { id: 'gold', name: 'Vàng nắng', color: '#facc15' }
+    // =========================================================================
+    // 1. KHO CÂU HỎI ĐỐ MẸO & BỘ SINH VÔ TẬN
+    // =========================================================================
+    const QUESTIONS = [
+      { q: "Con gì càng to càng nhỏ?", options: ["Con cua", "Con voi", "Con mèo", "Con kiến"], answer: 0, hint: "Nghe tên loài vật này có chữ gì giống 'càng'?", explain: "Con cua có 2 cái càng to, nhưng thân nó thì nhỏ xíu!" },
+      { q: "Cái gì tay trái cầm được nhưng tay phải KHÔNG bao giờ cầm được?", options: ["Cái chổi", "Khuỷu tay phải", "Điện thoại", "Cái bát"], answer: 1, hint: "Nó là một bộ phận trên chính tay phải của cậu.", explain: "Tay trái chạm được khuỷu tay phải, chứ tay phải không tự cầm được khuỷu tay của chính nó!" },
+      { q: "Tháng nào trong năm có 28 ngày?", options: ["Chỉ tháng 2", "Tháng 1 và tháng 2", "Tất cả các tháng", "Không tháng nào"], answer: 2, hint: "Đọc kỹ câu hỏi: KHÔNG hỏi 'chỉ có 28 ngày' đâu nha!", explain: "Tháng nào trong năm mà chẳng có ít nhất 28 ngày!" },
+      { q: "Bệnh gì bác sĩ bó tay?", options: ["Đau đầu", "Cảm cúm", "Gãy tay", "Sổ mũi"], answer: 2, hint: "Nghĩa đen của từ 'bó tay' là gì?", explain: "Bị gãy tay thì bác sĩ phải... bó bột vào tay thôi!" },
+      { q: "Nơi nào có đường xá, nhà cửa, sông hồ nhưng KHÔNG có xe cộ hay người?", options: ["Sa mạc", "Bản đồ", "Mặt trăng", "Rừng rậm"], answer: 1, hint: "Thứ này cậu thường gấp bỏ vào cặp hoặc xem trên giấy.", explain: "Trên bản đồ có đủ đường xá, sông hồ nhưng làm gì có người thật!" },
+      { q: "Cái gì càng rửa càng bẩn?", options: ["Bát đĩa", "Quần áo", "Nước", "Đôi giày"], answer: 2, hint: "Nó là thứ cậu dùng ĐỂ rửa mọi thứ khác.", explain: "Rửa đồ xong thì nước sạch biến thành nước bẩn!" },
+      { q: "Nếu cậu vượt qua người đang chạy ở vị trí THỨ 2, cậu đang ở vị trí nào?", options: ["Thứ nhất", "Thứ 2", "Thứ 3", "Cuối cùng"], answer: 1, hint: "Cậu chỉ mới vượt người thứ 2 thôi, chưa vượt người thứ 1.", explain: "Vượt người thứ 2 thì cậu chiếm chỗ của họ là vị trí thứ 2!" },
+      { q: "Nhà Nam có 4 anh em: Xuân, Hạ, Thu và...", options: ["Đông", "Tây", "Nam", "Bắc"], answer: 2, hint: "Đọc lại 2 chữ đầu tiên của câu hỏi!", explain: "Đề bài ghi 'Nhà Nam' nên người thứ 4 là Nam!" },
+      { q: "Một con gà trống đẻ trứng trên đỉnh mái nhà nghiêng về bên trái. Trứng lăn bên nào?", options: ["Bên trái", "Bên phải", "Ở yên trên đỉnh", "Gà trống không đẻ trứng"], answer: 3, hint: "Ai mới là người đẻ trứng trong chuồng gà?", explain: "Gà trống làm sao biết đẻ trứng được!" },
+      { q: "1kg sắt và 1kg bông gòn, cái nào nặng hơn?", options: ["1kg sắt", "1kg bông gòn", "Bằng nhau", "Tùy thời tiết"], answer: 2, hint: "Nhìn vào con số cân nặng ở đầu câu.", explain: "Cả hai đều là 1kg nên nặng bằng nhau!" },
+      { q: "Cái gì có cổ mà không có miệng?", options: ["Con rắn", "Cái áo", "Con hươu", "Cái ghế"], answer: 1, hint: "Thứ cậu đang mặc trên người đấy.", explain: "Cái áo có cổ áo nhưng không có miệng!" },
+      { q: "Cái gì đi thì nằm, đứng cũng nằm, nhưng nằm lại đứng?", options: ["Con rắn", "Bàn chân", "Cái bóng", "Cái đồng hồ"], answer: 1, hint: "Bộ phận này gắn ở cuối đôi chân.", explain: "Khi mình đi hay đứng thì bàn chân nằm ngang, còn khi nằm ngủ thì bàn chân hướng lên trời (đứng)!" },
+      { q: "Con gì đập thì sống, không đập thì chết?", options: ["Con cá", "Con tim", "Con muỗi", "Con ruồi"], answer: 1, hint: "Nằm ở ngực bên trái của cậu.", explain: "Trái tim phải đập thì mình mới sống!" },
+      { q: "Bỏ ngoài nướng trong, ăn ngoài bỏ trong là cái gì?", options: ["Củ khoai", "Bắp ngô", "Quả chuối", "Cái bánh chưng"], answer: 1, hint: "Màu vàng, có nhiều hạt xếp đều.", explain: "Bắp ngô bóc vỏ (bỏ ngoài), nướng hạt (nướng trong), ăn hạt (ăn ngoài) và bỏ lõi (bỏ trong)!" },
+      { q: "Có 3 quả táo trên bàn, cậu lấy đi 2 quả. Hỏi cậu có bao nhiêu quả táo?", options: ["1 quả", "2 quả", "3 quả", "0 quả"], answer: 1, hint: "Đọc kỹ câu hỏi: hỏi 'CẬU có bao nhiêu', không hỏi trên bàn còn bao nhiêu.", explain: "Cậu lấy đi 2 quả thì tất nhiên cậu đang có 2 quả táo!" },
+      { q: "Lịch nào dài nhất?", options: ["Lịch treo tường", "Lịch để bàn", "Lịch sử", "Lịch âm"], answer: 2, hint: "Từ này dùng để chỉ thời gian hàng nghìn năm.", explain: "Lịch sử kéo dài từ xưa đến nay luôn!" },
+      { q: "Từ gì trong tiếng Việt có 9 chữ 'H'?", options: ["Hạnh phúc", "Chính trực", "Chính", "Không có từ nào"], answer: 2, hint: "Đếm theo kiểu chơi chữ số: 9 = CHÍN.", explain: "Từ 'CHÍNH' đọc tách ra là CHÍN - H (9 chữ H)!" },
+      { q: "Cái gì của mình nhưng người khác lại dùng nhiều hơn mình?", options: ["Tiền bạc", "Tên của mình", "Quần áo", "Nụ cười"], answer: 1, hint: "Mỗi khi gọi cậu, người ta phải nói ra thứ này.", explain: "Tên của cậu thì người khác gọi nhiều hơn chính cậu tự gọi!" },
+      { q: "Con đường dài nhất là đường nào?", options: ["Đường cao tốc", "Đường đời", "Đường xích đạo", "Đường về nhà"], answer: 1, hint: "Ai sống cũng phải đi trên con đường này.", explain: "Đường đời là con đường dài nhất!" },
+      { q: "Cái gì luôn đi lên nhưng không bao giờ đi xuống?", options: ["Thang máy", "Tuổi tác", "Giá xăng", "Bong bóng"], answer: 1, hint: "Cứ qua 1 năm sinh nhật là nó tăng thêm 1.", explain: "Tuổi của cậu chỉ có tăng lên chứ không bao giờ giảm xuống!" },
+      { q: "2 con vịt đi trước 2 con vịt, 2 con vịt đi sau 2 con vịt, 2 con vịt đi giữa 2 con vịt. Có tổng cộng mấy con vịt?", options: ["2 con", "4 con", "6 con", "8 con"], answer: 1, hint: "Xếp chúng thành một hàng dọc.", explain: "Chỉ cần 4 con vịt đi nối đuôi nhau là thỏa mãn cả 3 câu!" },
+      { q: "Cái gì đen khi mua, đỏ khi dùng, xám khi vứt đi?", options: ["Mực viết", "Than củi", "Cái chảo", "Bóng đèn"], answer: 1, hint: "Dùng để nướng thịt BBQ rất ngon.", explain: "Than khi mua màu đen, đốt lên đỏ rực, cháy xong thành tro xám!" },
+      { q: "Quần nào rộng nhất?", options: ["Quần đùi", "Quần jeans", "Quần đảo", "Quần ống loe"], answer: 2, hint: "Nằm ở ngoài biển khơi.", explain: "Quần đảo rộng mênh mông luôn!" },
+      { q: "Môn gì càng thắng càng thua?", options: ["Bóng đá", "Đua xe", "Đua ngựa", "Bơi lội"], answer: 1, hint: "Trong tiếng Việt miền Nam, 'thắng' còn có nghĩa là phanh xe.", explain: "Đua xe mà càng 'thắng' (phanh) thì càng về sau (thua)!" },
+      { q: "Mỗi năm có 7 tháng có 31 ngày. Có bao nhiêu tháng có 30 ngày?", options: ["4 tháng", "5 tháng", "11 tháng", "12 tháng"], answer: 2, hint: "Cẩn thận: không hỏi 'chỉ có 30 ngày' nhé!", explain: "Trừ tháng 2 ra thì 11 tháng còn lại đều có ngày 30!" },
+      { q: "Nếu cậu có 1 cái bánh cắt 3 nhát dao thẳng, có thể chia tối đa bao nhiêu miếng?", options: ["4 miếng", "6 miếng", "7 miếng", "8 miếng"], answer: 3, hint: "Nghĩ theo không gian 3 chiều (cắt ngang cái bánh nữa).", explain: "2 nhát chữ thập trên mặt được 4 miếng, 1 nhát cắt ngang hông bánh được 8 miếng!" },
+      { q: "Cái gì không có chân không có tay nhưng vẫn leo lên leo xuống hàng ngày?", options: ["Con rắn", "Nhiệt kế", "Con ốc sên", "Cái thang"], answer: 1, hint: "Dùng để đo khi cậu bị sốt.", explain: "Cột thủy ngân trong nhiệt kế lên xuống mỗi ngày!" },
+      { q: "Chồng người da đen, vợ người da trắng, mới sinh em bé. Răng em bé màu gì?", options: ["Màu trắng", "Màu đen", "Màu xám", "Mới sinh chưa có răng"], answer: 3, hint: "Em bé sơ sinh làm gì có...", explain: "Em bé mới sinh thì làm gì đã mọc răng đâu!" },
+      { q: "Khi nào 1 + 1 không bằng 2?", options: ["Khi tính sai", "Khi trời mưa", "Khi ngủ", "Không bao giờ"], answer: 0, hint: "Rất đơn giản và thực tế.", explain: "Khi mình tính sai thì 1 + 1 mới không bằng 2 thôi!" },
+      { q: "Cái gì có rất nhiều răng nhưng không cắn được ai?", options: ["Con cá mập", "Cái lược", "Cái cưa", "Con chó"], answer: 1, hint: "Cậu dùng nó để chải tóc mỗi sáng.", explain: "Cái lược có hàng chục cái răng nhưng chỉ để chải tóc!" },
+      { q: "Cái gì rơi xuống nước không ướt?", options: ["Cái lá", "Cái bóng", "Cục đá", "Cái áo mưa"], answer: 1, hint: "Thứ luôn đi theo cậu khi trời nắng.", explain: "Cái bóng rơi xuống nước không bao giờ bị ướt!" },
+      { q: "Sở thú bị cháy, con gì chạy ra đầu tiên?", options: ["Con hổ", "Con khỉ", "Con người", "Con chim"], answer: 2, hint: "Trong sở thú không chỉ có động vật.", explain: "Con người (khách tham quan và nhân viên) chạy ra đầu tiên!" },
+      { q: "Từ 'SAI' viết đúng chính tả là gì?", options: ["SAY", "SAI", "XAI", "SÂY"], answer: 1, hint: "Đọc đúng mặt chữ trên đề bài.", explain: "Từ 'SAI' thì tất nhiên viết đúng phải là 'SAI' rồi!" },
+      { q: "Một người đàn ông đi dưới mưa không đội mũ, không ô, nhưng tóc không ướt sợi nào. Tại sao?", options: ["Mưa nhỏ", "Ông ấy chạy nhanh", "Ông ấy bị hói", "Trời có nắng"], answer: 2, hint: "Chú ý cụm từ 'tóc không ướt sợi nào'.", explain: "Vì ông ấy bị hói nên làm gì có sợi tóc nào để ướt!" }
     ];
 
-    const state = JSON.parse(localStorage.getItem('cosplay_studio_v2') || 'null') || {
-      score: 0, shots: 0, energy: 100, outfitId: 'school', hairId: 'pink', album: []
+    function generateInfiniteQuestion() {
+      const mode = Math.floor(Math.random() * 6);
+      const rand = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+      const shuffle = arr => arr.sort(() => Math.random() - 0.5);
+
+      if (mode === 0) {
+        const a = rand(12, 49), b = rand(4, 18), c = rand(2, 6);
+        const ans = a + b * c;
+        const opts = shuffle([ans, (a + b) * c, ans + c, ans - b]);
+        return {
+          q: `Tính nhanh (nhớ nhân trước cộng sau): ${a} + ${b} × ${c} = ?`,
+          options: opts.map(String),
+          answer: opts.indexOf(ans),
+          hint: `Hãy tính ${b} × ${c} trước rồi mới cộng với ${a}.`,
+          explain: `${b} × ${c} = ${b * c}, cộng thêm ${a} bằng ${ans}!`
+        };
+      } else if (mode === 1) {
+        const start = rand(2, 15), step = rand(3, 11);
+        const n1 = start, n2 = start + step, n3 = n2 + step, n4 = n3 + step;
+        const ans = n4 + step;
+        const opts = shuffle([ans, ans + 1, ans - 2, ans + step]);
+        return {
+          q: `Tìm số tiếp theo của dãy số: ${n1}, ${n2}, ${n3}, ${n4}, ...?`,
+          options: opts.map(String),
+          answer: opts.indexOf(ans),
+          hint: `Mỗi số cách nhau đúng ${step} đơn vị.`,
+          explain: `Quy luật cộng thêm ${step} nên số tiếp theo là ${n4} + ${step} = ${ans}!`
+        };
+      } else if (mode === 2) {
+        const days = ["Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7", "Chủ nhật"];
+        const startIdx = rand(0, 6), plus = rand(10, 29);
+        const ansIdx = (startIdx + plus) % 7;
+        const opts = shuffle([days[ansIdx], days[(ansIdx + 1) % 7], days[(ansIdx + 2) % 7], days[(ansIdx + 6) % 7]]);
+        return {
+          q: `Hôm nay là ${days[startIdx]}. Hỏi ${plus} ngày nữa là thứ mấy?`,
+          options: opts,
+          answer: opts.indexOf(days[ansIdx]),
+          hint: `Chia ${plus} cho 7 rồi lấy phần dư cộng vào ${days[startIdx]}.`,
+          explain: `${plus} chia 7 dư ${plus % 7}, cộng thêm từ ${days[startIdx]} ra ${days[ansIdx]}!`
+        };
+      } else if (mode === 3) {
+        const words = ["TRẮC NGHIỆM", "SIÊU NHÂN", "CHIBI CUTE", "ĐỐ MẸO VUI", "BÁNH TRÁNG", "TRÀ SỮA"];
+        const w = words[rand(0, words.length - 1)];
+        const count = w.replace(/\s+/g, "").length;
+        const opts = shuffle([count, count + 1, count - 1, count + 2]);
+        return {
+          q: `Cụm từ "${w}" có bao nhiêu chữ cái (không tính dấu cách)?`,
+          options: opts.map(String),
+          answer: opts.indexOf(count),
+          hint: `Đếm từng chữ cái riêng biệt, bỏ qua khoảng trắng ở giữa.`,
+          explain: `Khi bỏ khoảng trắng đi, cụm từ này có đúng ${count} chữ cái!`
+        };
+      } else if (mode === 4) {
+        const diff = rand(3, 18), ageNow = rand(8, 20), yearsLater = rand(5, 30);
+        const opts = shuffle([diff, diff + yearsLater, ageNow + diff, diff * 2]);
+        return {
+          q: `Anh hơn em ${diff} tuổi. Năm nay em ${ageNow} tuổi. Hỏi ${yearsLater} năm nữa anh hơn em mấy tuổi?`,
+          options: opts.map(String),
+          answer: opts.indexOf(diff),
+          hint: `Cả hai anh em đều lớn lên cùng nhau!`,
+          explain: `Khoảng cách tuổi giữa 2 anh em mãi mãi không đổi, vẫn là ${diff} tuổi!`
+        };
+      } else {
+        const x = rand(3, 15), k = rand(2, 5), total = x * k;
+        const opts = shuffle([total, total + x, Math.max(1, total - 1), x + k]);
+        return {
+          q: `Có ${k} hộp bánh, mỗi hộp có ${x} cái. Cậu KHÔNG ăn cái nào thì còn tổng cộng mấy cái?`,
+          options: opts.map(String),
+          answer: opts.indexOf(total),
+          hint: `Chỉ cần lấy ${k} × ${x} thôi!`,
+          explain: `Vì không ăn cái nào nên vẫn còn nguyên ${k} × ${x} = ${total} cái!`
+        };
+      }
+    }
+
+    // =========================================================================
+    // 2. DỮ LIỆU TỦ ĐỒ CHIBI TOÀN THÂN (SIÊU KHỦNG: TÁCH ÁO & QUẦN/VÁY)
+    // =========================================================================
+    const SKIN_TONES = [
+      { id: "s1", name: "Trắng sứ", hex: "#fff2e8" },
+      { id: "s2", name: "Trắng hồng", hex: "#ffeedd" },
+      { id: "s3", name: "Sáng ấm", hex: "#fce2c4" },
+      { id: "s4", name: "Tự nhiên", hex: "#f5cfa0" },
+      { id: "s5", name: "Vàng nhạt", hex: "#f1c27d" },
+      { id: "s6", name: "Mật ong", hex: "#e6b37d" },
+      { id: "s7", name: "Bánh mật", hex: "#c68c53" },
+      { id: "s8", name: "Nâu ấm", hex: "#a97142" },
+      { id: "s9", name: "Sô-cô-la", hex: "#8d5524" },
+      { id: "s10", name: "Nâu đậm", hex: "#5c3818" },
+      { id: "s11", name: "Pastel hồng", hex: "#ffd1dc" },
+      { id: "s12", name: "Pastel xanh", hex: "#d4f1f9" },
+      { id: "s13", name: "Pastel tím", hex: "#e6d4f9" },
+      { id: "s14", name: "Mint", hex: "#d4f9e2" }
+    ];
+
+    const HAIR_COLORS = [
+      "#18181b", "#2d2424", "#4a2c2a", "#5c3d2e", "#8d5524", "#b45309",
+      "#d97706", "#eab308", "#fde047", "#f43f5e", "#ec4899", "#f472b6",
+      "#a855f7", "#7c3aed", "#6366f1", "#3b82f6", "#10b981", "#e2e8f0"
+    ];
+
+    const EYE_COLORS = [
+      "#0f172a", "#1e293b", "#451a03", "#78350f", "#0284c7", "#06b6d4", "#059669",
+      "#16a34a", "#7c3aed", "#a855f7", "#db2777", "#e11d48", "#ea580c", "#eab308"
+    ];
+
+    const BLUSH_COLORS = ["#fb7185", "#f472b6", "#fda4af", "#fca5a5", "#fdba74", "#c084fc", "#ef4444"];
+    const EYESHADOW_COLORS = ["#f9a8d4", "#93c5fd", "#d8b4fe", "#fdba74", "#86efac", "#fde047", "#fca5a5", "#cbd5e1"];
+
+    // 22 KIỂU TÓC
+    const HAIR_STYLES = [
+      { id: "bob", name: "Tóc Bob", price: 0 },
+      { id: "spiky", name: "Năng động", price: 0 },
+      { id: "long", name: "Tóc dài mượt", price: 0 },
+      { id: "mushroom", name: "Tóc nấm", price: 0 },
+      { id: "shoulder", name: "Ngang vai", price: 0 },
+      { id: "twintails", name: "Buộc 2 bên", price: 25 },
+      { id: "low_twintails", name: "2 bên thấp", price: 25 },
+      { id: "buns", name: "Búi 2 bên", price: 30 },
+      { id: "high_bun", name: "Búi củ tỏi", price: 30 },
+      { id: "messy_bun", name: "Búi cao rối", price: 35 },
+      { id: "ponytail", name: "Đuôi ngựa", price: 35 },
+      { id: "side_pony", name: "Buộc lệch", price: 35 },
+      { id: "braids", name: "Tóc 2 bím", price: 40 },
+      { id: "one_braid", name: "1 bím dài", price: 40 },
+      { id: "curly", name: "Xoăn bồng", price: 45 },
+      { id: "wavy_long", name: "Dài gợn sóng", price: 45 },
+      { id: "afro", name: "Tóc xù Afro", price: 50 },
+      { id: "wolf_cut", name: "Wolf Cut", price: 55 },
+      { id: "mullet", name: "Mullet ngầu", price: 55 },
+      { id: "hime", name: "Hime Cut", price: 60 },
+      { id: "half_up", name: "Buộc nửa đầu", price: 45 },
+      { id: "anime_drill", name: "Xoăn lọn đôi", price: 70 }
+    ];
+
+    const EYE_STYLES = [
+      { id: "round", name: "Tròn long lanh", price: 0 },
+      { id: "happy", name: "Mắt nhắm cười", price: 0 },
+      { id: "sparkle", name: "Lấp lánh", price: 0 },
+      { id: "grin_eyes", name: "Cười tít mắt", price: 0 },
+      { id: "wink", name: "Nháy mắt", price: 20 },
+      { id: "sleepy", name: "Buồn ngủ", price: 20 },
+      { id: "chill", name: "Mắt ngầu", price: 20 },
+      { id: "cat_eye", name: "Mắt mèo", price: 30 },
+      { id: "sad", name: "Mắt buồn cute", price: 25 },
+      { id: "heart", name: "Mắt trái tim", price: 40 },
+      { id: "star", name: "Mắt ngôi sao", price: 45 },
+      { id: "spiral", name: "Chóng mặt", price: 35 }
+    ];
+
+    const EYEBROW_STYLES = [
+      { id: "soft", name: "Cong nhẹ", price: 0 },
+      { id: "straight", name: "Thẳng", price: 0 },
+      { id: "round", name: "Tròn", price: 0 },
+      { id: "raised", name: "Nhướng mày", price: 0 },
+      { id: "thick", name: "Dày cá tính", price: 0 },
+      { id: "thin", name: "Mảnh nhẹ", price: 0 },
+      { id: "angry", name: "Cau mày", price: 15 },
+      { id: "sad", name: "Lo lắng", price: 15 },
+      { id: "sharp", name: "Sắc sảo", price: 20 },
+      { id: "slit", name: "Xẻ ngầu", price: 25 }
+    ];
+
+    const NOSE_STYLES = [
+      { id: "dot", name: "Mũi chấm", price: 0 },
+      { id: "small", name: "Mũi nhỏ", price: 0 },
+      { id: "button", name: "Nút áo", price: 0 },
+      { id: "tall", name: "Mũi cao", price: 0 },
+      { id: "line", name: "Anime", price: 0 },
+      { id: "triangle", name: "Tam giác", price: 15 },
+      { id: "cat_nose", name: "Mũi mèo", price: 20 },
+      { id: "clown", name: "Mũi hề đỏ", price: 25 }
+    ];
+
+    const MOUTH_STYLES = [
+      { id: "smile", name: "Cười tươi", price: 0 },
+      { id: "smirk", name: "Cười mỉm", price: 0 },
+      { id: "cat", name: "Miệng :3", price: 0 },
+      { id: "flat", name: "Bình thản", price: 0 },
+      { id: "surprised", name: "Há hốc O", price: 0 },
+      { id: "pout", name: "Dỗi má", price: 20 },
+      { id: "tongue", name: "Thè lưỡi", price: 20 },
+      { id: "kiss", name: "Chu môi", price: 25 },
+      { id: "grin", name: "Nhe răng", price: 25 },
+      { id: "laugh", name: "Cười HaHa", price: 30 },
+      { id: "wavy", name: "Lượn sóng", price: 25 },
+      { id: "fang", name: "Răng nanh", price: 35 }
+    ];
+
+    const BLUSH_STYLES = [
+      { id: "none", name: "Tắt", price: 0 },
+      { id: "round", name: "Má tròn", price: 0 },
+      { id: "anime", name: "Gạch anime", price: 0 },
+      { id: "wide", name: "Ửng rộng", price: 15 },
+      { id: "freckles", name: "Tàn nhang", price: 20 },
+      { id: "hearts", name: "Trái tim", price: 30 },
+      { id: "stars", name: "Ngôi sao", price: 30 },
+      { id: "bandaid", name: "Băng dán", price: 25 }
+    ];
+
+    const EYESHADOW_STYLES = [
+      { id: "none", name: "Tắt", price: 0 },
+      { id: "soft", name: "Đào nhẹ", price: 0 },
+      { id: "lavender", name: "Lavender", price: 20 },
+      { id: "sunset", name: "Hoàng hôn", price: 25 },
+      { id: "ocean", name: "Xanh biển", price: 25 },
+      { id: "mint", name: "Bạc hà", price: 25 },
+      { id: "smokey", name: "Khói", price: 30 },
+      { id: "glam", name: "Lấp lánh", price: 35 },
+      { id: "gold", name: "Ánh kim", price: 45 }
+    ];
+
+    // 18 KIỂU ÁO RIÊNG BIỆT (TOPS)
+    const TOPS = [
+      { id: "t_pink", name: "Áo thun hồng", price: 0, color: "#f472b6", sleeve: "short" },
+      { id: "t_sky", name: "Áo thun xanh", price: 0, color: "#38bdf8", sleeve: "short" },
+      { id: "t_white", name: "Sơ mi trắng", price: 0, color: "#f8fafc", sleeve: "long", collar: "#1e3a8a", tie: "#ef4444" },
+      { id: "t_crop_y", name: "Croptop vàng", price: 20, color: "#facc15", sleeve: "short", crop: true },
+      { id: "t_crop_b", name: "Croptop đen", price: 20, color: "#1e293b", sleeve: "none", crop: true },
+      { id: "t_hood_p", name: "Hoodie tím", price: 35, color: "#a855f7", sleeve: "long", pocket: true },
+      { id: "t_hood_r", name: "Hoodie đỏ", price: 35, color: "#ef4444", sleeve: "long", pocket: true },
+      { id: "t_sweater_m", name: "Áo len Mint", price: 30, color: "#6ee7b7", sleeve: "long", collar: "#047857" },
+      { id: "t_sweater_c", name: "Áo len kem", price: 30, color: "#fef3c7", sleeve: "long", collar: "#b45309" },
+      { id: "t_vest_k", name: "Gile học sinh", price: 40, color: "#334155", sleeve: "long", inner: "#ffffff" },
+      { id: "t_jacket_d", name: "Khoác Jean", price: 45, color: "#2563eb", sleeve: "long", inner: "#ffffff" },
+      { id: "t_sport", name: "Áo thể thao", price: 30, color: "#f97316", sleeve: "short", stripe: "#ffffff" },
+      { id: "t_offsh", name: "Trễ vai hồng", price: 40, color: "#fda4af", sleeve: "off" },
+      { id: "t_sailor", name: "Áo thủy thủ", price: 45, color: "#ffffff", sleeve: "short", sailor: "#0284c7" },
+      { id: "t_y2k", name: "Áo Y2K sao", price: 50, color: "#111827", sleeve: "short", star: "#f472b6", crop: true },
+      { id: "t_lolita", name: "Áo ren tiểu thư", price: 55, color: "#fff1f2", sleeve: "long", lace: true },
+      { id: "t_kimono", name: "Áo Kimono", price: 65, color: "#fb7185", sleeve: "wide", obi: "#facc15" },
+      { id: "t_royal", name: "Áo Hoàng gia", price: 85, color: "#7e22ce", sleeve: "long", collar: "#facc15" }
+    ];
+
+    // 16 KIỂU QUẦN / VÁY RIÊNG BIỆT (BOTTOMS)
+    const BOTTOMS = [
+      { id: "b_skirt_p", name: "Váy xếp ly hồng", price: 0, color: "#fbcfe8", type: "pleat" },
+      { id: "b_short_b", name: "Quần short jean", price: 0, color: "#1d4ed8", type: "short" },
+      { id: "b_skirt_n", name: "Váy học sinh", price: 0, color: "#1e3a8a", type: "pleat" },
+      { id: "b_short_k", name: "Short đen ngầu", price: 20, color: "#18181b", type: "short" },
+      { id: "b_short_w", name: "Short trắng", price: 20, color: "#f1f5f9", type: "short" },
+      { id: "b_jean_l", name: "Quần Jean dài", price: 30, color: "#2563eb", type: "pants" },
+      { id: "b_wide_b", name: "Ống rộng be", price: 35, color: "#fde68a", type: "wide" },
+      { id: "b_wide_g", name: "Ống rộng xám", price: 35, color: "#64748b", type: "wide" },
+      { id: "b_jogger", name: "Quần Jogger", price: 35, color: "#334155", type: "pants" },
+      { id: "b_cargo", name: "Quần túi hộp", price: 45, color: "#15803d", type: "wide" },
+      { id: "b_skirt_plaid", name: "Váy caro đỏ", price: 40, color: "#e11d48", type: "pleat", plaid: true },
+      { id: "b_skirt_l", name: "Chân váy tím", price: 40, color: "#c084fc", type: "pleat" },
+      { id: "b_skirt_long", name: "Váy dài chữ A", price: 45, color: "#fef08a", type: "long" },
+      { id: "b_princess", name: "Váy xòe công chúa", price: 65, color: "#f472b6", type: "fluffy" },
+      { id: "b_lolita", name: "Váy xòe đen ren", price: 65, color: "#1f2937", type: "fluffy", lace: true },
+      { id: "b_galaxy", name: "Váy ngân hà", price: 80, color: "#4c1d95", type: "fluffy", star: true }
+    ];
+
+    const SOCKS = [
+      { id: "none", name: "Không mang tất", price: 0, color: "none" },
+      { id: "ankle_white", name: "Tất ngắn trắng", price: 0, color: "#ffffff", len: "ankle" },
+      { id: "crew_pink", name: "Tất cổ cao hồng", price: 0, color: "#fbcfe8", len: "crew" },
+      { id: "stripe_bw", name: "Sọc đen trắng", price: 20, color: "#1e293b", len: "thigh", stripe: "#ffffff" },
+      { id: "stripe_pastel", name: "Sọc pastel", price: 25, color: "#a5f3fc", len: "thigh", stripe: "#fbcfe8" },
+      { id: "lace_white", name: "Tất ren xinh", price: 30, color: "#fff1f2", len: "crew", lace: true },
+      { id: "thigh_black", name: "Tất dài đen", price: 25, color: "#18181b", len: "thigh" },
+      { id: "heart_sock", name: "Họa tiết tim", price: 35, color: "#ffffff", len: "crew", heart: true },
+      { id: "star_sock", name: "Họa tiết sao", price: 35, color: "#ede9fe", len: "thigh", star: true },
+      { id: "mint_sock", name: "Tất màu Mint", price: 20, color: "#a7f3d0", len: "crew" }
+    ];
+
+    const SHOES = [
+      { id: "bare", name: "Chân trần", price: 0, color: "none" },
+      { id: "maryjane_black", name: "Mary Jane đen", price: 0, color: "#1f2937", style: "flat" },
+      { id: "doll_pink", name: "Búp bê hồng", price: 0, color: "#f472b6", style: "flat" },
+      { id: "sneaker_white", name: "Sneaker trắng", price: 25, color: "#f8fafc", style: "sneaker", accent: "#38bdf8" },
+      { id: "sneaker_red", name: "Sneaker đỏ", price: 30, color: "#ef4444", style: "sneaker", accent: "#ffffff" },
+      { id: "loafer_brown", name: "Giày lười nâu", price: 30, color: "#78350f", style: "flat" },
+      { id: "sandal_yellow", name: "Sandal vàng", price: 25, color: "#facc15", style: "sandal" },
+      { id: "boot_brown", name: "Boot cao nâu", price: 45, color: "#92400e", style: "boot" },
+      { id: "boot_black", name: "Boot cao đen", price: 45, color: "#111827", style: "boot" },
+      { id: "slipper_bear", name: "Dép bông gấu", price: 40, color: "#c49a6c", style: "bear" },
+      { id: "heel_purple", name: "Giày tiểu thư", price: 60, color: "#a855f7", style: "heel" }
+    ];
+
+    const ACCESSORIES = [
+      { id: "none", name: "Không đeo", price: 0 },
+      { id: "bow", name: "Nơ to xinh", price: 0 },
+      { id: "star_clips", name: "Cặp tóc sao", price: 20 },
+      { id: "glasses", name: "Kính tròn", price: 25 },
+      { id: "sunglasses", name: "Kính râm", price: 40 },
+      { id: "beret", name: "Mũ beret", price: 45 },
+      { id: "headphones", name: "Tai nghe", price: 50 },
+      { id: "cat_ears", name: "Tai mèo", price: 55 },
+      { id: "bunny_ears", name: "Tai thỏ", price: 60 },
+      { id: "flower_crown", name: "Bờm hoa", price: 65 },
+      { id: "halo", name: "Thiên thần", price: 85 },
+      { id: "crown", name: "Vương miện", price: 110 }
+    ];
+
+    const BACKGROUNDS = [
+      { id: "pastel_sky", name: "Trời pastel", price: 0, grad: ["#e0f2fe", "#fce7f3"] },
+      { id: "sakura", name: "Hoa anh đào", price: 0, grad: ["#ffe4e6", "#fecdd3"] },
+      { id: "rainbow", name: "Cầu vồng", price: 30, grad: ["#fecaca", "#fef08a", "#bbf7d0", "#bfdbfe"] },
+      { id: "beach", name: "Bãi biển", price: 35, grad: ["#38bdf8", "#fef08a"] },
+      { id: "forest", name: "Rừng xanh", price: 40, grad: ["#bbf7d0", "#22c55e"] },
+      { id: "candy", name: "Xứ kẹo", price: 45, grad: ["#fbcfe8", "#c4b5fd"] },
+      { id: "starry", name: "Đêm sao", price: 55, grad: ["#1e1b4b", "#312e81"] },
+      { id: "gaming", name: "Gaming", price: 70, grad: ["#0f172a", "#7e22ce"] },
+      { id: "neon", name: "Phố Neon", price: 85, grad: ["#111827", "#ec4899"] },
+      { id: "galaxy", name: "Ngân hà", price: 100, grad: ["#090d16", "#4c1d95", "#0ea5e9"] }
+    ];
+
+    const SKIN_TABS = [
+      { id: "skin", label: "Màu da" },
+      { id: "hair", label: "Tóc" },
+      { id: "top", label: "Áo" },
+      { id: "bottom", label: "Quần / Váy" },
+      { id: "socks", label: "Tất / Vớ" },
+      { id: "shoes", label: "Giày dép" },
+      { id: "eyes", label: "Mắt" },
+      { id: "eyebrows", label: "Lông mày" },
+      { id: "nose", label: "Mũi" },
+      { id: "mouth", label: "Miệng" },
+      { id: "blush", label: "Má hồng" },
+      { id: "eyeshadow", label: "Phấn mắt" },
+      { id: "accessory", label: "Phụ kiện" },
+      { id: "background", label: "Phông nền" }
+    ];
+
+    // =========================================================================
+    // 3. ÂM THANH WEB AUDIO
+    // =========================================================================
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
+    function playTone(freq, duration = 0.12, type = "sine", vol = 0.1, delay = 0) {
+      if (!state.soundOn) return;
+      try {
+        const ctx = getAudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+        gain.gain.setValueAtTime(vol, ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + delay);
+        osc.stop(ctx.currentTime + delay + duration);
+      } catch (e) {}
+    }
+    const sfx = {
+      click: () => playTone(620, 0.06, "triangle", 0.08),
+      win: () => { playTone(523, 0.11, "triangle", 0.12, 0); playTone(659, 0.11, "triangle", 0.12, 0.09); playTone(784, 0.22, "triangle", 0.14, 0.18); },
+      wrong: () => { playTone(220, 0.15, "sawtooth", 0.08, 0); playTone(170, 0.22, "sawtooth", 0.08, 0.12); },
+      buy: () => { playTone(880, 0.08, "sine", 0.1, 0); playTone(1174, 0.16, "sine", 0.12, 0.08); },
+      hint: () => { playTone(700, 0.1, "sine", 0.1, 0); playTone(950, 0.15, "sine", 0.1, 0.08); }
     };
 
-    function save() { localStorage.setItem('cosplay_studio_v2', JSON.stringify(state)); }
-
-    function render() {
-      const o = OUTFITS.find(x => x.id === state.outfitId) || OUTFITS[0];
-      const h = HAIRS.find(x => x.id === state.hairId) || HAIRS[0];
-
-      document.getElementById('score').textContent = state.score;
-      document.getElementById('shots').textContent = state.shots;
-      document.getElementById('energyText').textContent = `${state.energy}/100`;
-      document.getElementById('energyBar').style.width = `${state.energy}%`;
-
-      document.getElementById('hairBack').style.background = h.color;
-      document.getElementById('aura').style.background = h.color;
-      document.getElementById('outfitBox').style.background = o.color;
-      document.getElementById('outfitBox').textContent = o.icon;
-
-      const isCombo = o.match === h.id;
-      document.getElementById('propBadge').textContent = isCombo
-        ? `✨ Combo ${o.name} + ${h.name}`
-        : `${o.name} · ${h.name}`;
-
-      const oWrap = document.getElementById('outfitBtns');
-      oWrap.innerHTML = '';
-      OUTFITS.forEach(item => {
-        const b = document.createElement('button');
-        b.textContent = `${item.icon} ${item.name}`;
-        if (item.id === o.id) b.className = 'active';
-        b.onclick = () => { state.outfitId = item.id; save(); render(); };
-        oWrap.appendChild(b);
-      });
-
-      const hWrap = document.getElementById('hairBtns');
-      hWrap.innerHTML = '';
-      HAIRS.forEach(item => {
-        const b = document.createElement('button');
-        b.textContent = item.name;
-        if (item.id === h.id) b.className = 'active';
-        b.onclick = () => { state.hairId = item.id; save(); render(); };
-        hWrap.appendChild(b);
-      });
-
-      const g = document.getElementById('gallery');
-      g.innerHTML = state.album.length ? '' : '<div class="shot" style="grid-column:1/-1;color:var(--muted)">Chưa có ảnh nào</div>';
-      state.album.slice(0, 6).forEach(s => {
-        const d = document.createElement('div');
-        d.className = 'shot';
-        d.innerHTML = `<div style="font-size:22px">${s.icon}</div><div>${s.label}</div><b>+${s.pts}đ</b>`;
-        g.appendChild(d);
-      });
-    }
-
-    function takePhoto() {
-      if (state.energy < 25) {
-        document.getElementById('msg').textContent = 'Hết năng lượng rồi, bấm Nghỉ ngơi để hồi nhé!';
-        return;
+    // =========================================================================
+    // 4. ĐĂNG NHẬP BẰNG TÊN & LƯU TRỮ LOCALSTORAGE
+    // =========================================================================
+    const LAST_USER_KEY = "quiz_chibi_last_user_v3";
+    const DEFAULT_STATE = {
+      userName: "Khách",
+      coins: 100,
+      hearts: 5,
+      maxHearts: 5,
+      soundOn: true,
+      unlockedItems: [
+        "hair:bob", "hair:spiky", "hair:long", "hair:mushroom", "hair:shoulder",
+        "top:t_pink", "top:t_sky", "top:t_white",
+        "bottom:b_skirt_p", "bottom:b_short_b", "bottom:b_skirt_n",
+        "socks:none", "socks:ankle_white", "socks:crew_pink",
+        "shoes:bare", "shoes:maryjane_black", "shoes:doll_pink",
+        "eyes:round", "eyes:happy", "eyes:sparkle", "eyes:grin_eyes",
+        "eyebrows:soft", "eyebrows:straight", "eyebrows:round", "eyebrows:raised", "eyebrows:thick", "eyebrows:thin",
+        "nose:dot", "nose:small", "nose:button", "nose:tall", "nose:line",
+        "mouth:smile", "mouth:smirk", "mouth:cat", "mouth:flat", "mouth:surprised",
+        "blush:none", "blush:round", "blush:anime",
+        "eyeshadow:none", "eyeshadow:soft",
+        "accessory:none", "accessory:bow",
+        "background:pastel_sky", "background:sakura"
+      ],
+      avatar: {
+        skinColor: "#fce2c4",
+        hairStyle: "bob",
+        hairColor: "#5c3d2e",
+        top: "t_pink",
+        bottom: "b_skirt_p",
+        socks: "crew_pink",
+        shoes: "doll_pink",
+        eyeStyle: "sparkle",
+        eyeColor: "#1e293b",
+        eyebrowStyle: "soft",
+        noseStyle: "dot",
+        mouthStyle: "smile",
+        blushStyle: "round",
+        blushColor: "#fb7185",
+        eyeshadowStyle: "none",
+        eyeshadowColor: "#f9a8d4",
+        accessory: "bow",
+        background: "pastel_sky"
       }
-      const o = OUTFITS.find(x => x.id === state.outfitId);
-      const h = HAIRS.find(x => x.id === state.hairId);
-      const pts = o.match === h.id ? 120 : 60;
-      state.energy -= 25;
-      state.score += pts;
-      state.shots += 1;
-      state.album.unshift({ icon: o.icon, label: o.name, pts });
-      const ch = document.getElementById('char');
-      ch.classList.remove('pop'); void ch.offsetWidth; ch.classList.add('pop');
-      document.getElementById('msg').textContent = o.match === h.id
-        ? `Tuyệt! Combo khớp tông nhận +${pts} điểm.`
-        : `Đã lưu ảnh vào album (+${pts} điểm).`;
-      save(); render();
+    };
+
+    function normalizeUserKey(name) {
+      return "quiz_chibi_user_" + (name || "khach").trim().toLowerCase().replace(/\s+/g, "_");
     }
 
-    function restEnergy() {
-      state.energy = Math.min(100, state.energy + 40);
-      document.getElementById('msg').textContent = 'Đã hồi +40 năng lượng!';
-      save(); render();
+    function loadUserState(name) {
+      const key = normalizeUserKey(name);
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) {
+          const fresh = JSON.parse(JSON.stringify(DEFAULT_STATE));
+          fresh.userName = name.trim() || "Khách";
+          return fresh;
+        }
+        const parsed = JSON.parse(raw);
+        return {
+          ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
+          ...parsed,
+          userName: name.trim() || parsed.userName || "Khách",
+          avatar: { ...DEFAULT_STATE.avatar, ...(parsed.avatar || {}) },
+          unlockedItems: Array.from(new Set([...DEFAULT_STATE.unlockedItems, ...(parsed.unlockedItems || [])]))
+        };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
     }
 
-    render();
+    function saveState() {
+      try {
+        const key = normalizeUserKey(state.userName);
+        localStorage.setItem(key, JSON.stringify(state));
+        localStorage.setItem(LAST_USER_KEY, state.userName);
+      } catch (e) {}
+    }
+
+    let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+    let currentScreen = "quiz";
+    let activeSkinTab = "top";
+    let hintUsedThisLevel = false;
+    let levelSolved = false;
+    let questionDeck = [];
+    let currentQuestion = null;
+
+    function refillAndShuffleDeck() {
+      questionDeck = QUESTIONS.map((_, idx) => idx);
+      for (let i = questionDeck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [questionDeck[i], questionDeck[j]] = [questionDeck[j], questionDeck[i]];
+      }
+    }
+
+    function getNextQuestion() {
+      if (questionDeck.length > 0 && Math.random() < 0.78) {
+        return QUESTIONS[questionDeck.pop()];
+      }
+      return generateInfiniteQuestion();
+    }
+
+    // =========================================================================
+    // 5. HÀM VẼ BỘ PHẬN SVG TOÀN THÂN & THUMBNAIL
+    // =========================================================================
+    function getHairBackSVG(style, color) {
+      if (style === "long" || style === "hime" || style === "wavy_long") return `<path d="M56,84 C46,142 52,198 72,205 L128,205 C148,198 154,142 144,84 Z" fill="${color}" />`;
+      if (style === "shoulder") return `<path d="M54,84 C48,136 62,150 74,150 L126,150 C138,150 152,136 146,84 Z" fill="${color}" />`;
+      if (style === "bob" || style === "mushroom") return `<path d="M52,82 C48,125 60,136 74,136 L126,136 C140,136 152,125 148,82 Z" fill="${color}" />`;
+      if (style === "buns") return `<circle cx="56" cy="54" r="19" fill="${color}" /><circle cx="144" cy="54" r="19" fill="${color}" />`;
+      if (style === "high_bun" || style === "messy_bun") return `<circle cx="100" cy="34" r="22" fill="${color}" />`;
+      if (style === "ponytail" || style === "side_pony") return `<path d="M134,64 C168,62 178,108 158,150 C150,132 144,104 134,86 Z" fill="${color}" />`;
+      if (style === "twintails" || style === "low_twintails") {
+        const yOff = style === "low_twintails" ? 18 : 0;
+        return `<path d="M62,${68 + yOff} C30,${68 + yOff} 24,${118 + yOff} 40,${162 + yOff} C52,${148 + yOff} 56,${114 + yOff} 66,${84 + yOff} Z" fill="${color}" /><path d="M138,${68 + yOff} C170,${68 + yOff} 176,${118 + yOff} 160,${162 + yOff} C148,${148 + yOff} 144,${114 + yOff} 134,${84 + yOff} Z" fill="${color}" />`;
+      }
+      if (style === "braids") return `<g fill="${color}"><circle cx="54" cy="108" r="10"/><circle cx="52" cy="126" r="9.5"/><circle cx="54" cy="142" r="8.5"/><circle cx="146" cy="108" r="10"/><circle cx="148" cy="126" r="9.5"/><circle cx="146" cy="142" r="8.5"/></g>`;
+      if (style === "one_braid") return `<g fill="${color}"><circle cx="136" cy="110" r="11"/><circle cx="142" cy="128" r="10"/><circle cx="140" cy="146" r="9"/><circle cx="138" cy="162" r="8"/></g>`;
+      if (style === "curly" || style === "afro") {
+        const r = style === "afro" ? 26 : 19;
+        return `<circle cx="56" cy="84" r="${r}" fill="${color}" /><circle cx="144" cy="84" r="${r}" fill="${color}" /><circle cx="64" cy="118" r="${r - 4}" fill="${color}" /><circle cx="136" cy="118" r="${r - 4}" fill="${color}" />${style === "afro" ? `<circle cx="100" cy="46" r="31" fill="${color}" />` : ""}`;
+      }
+      if (style === "wolf_cut" || style === "mullet") return `<path d="M54,84 L44,132 L62,126 L58,150 L78,138 L122,138 L142,150 L138,126 L156,132 L146,84 Z" fill="${color}" />`;
+      if (style === "half_up") return `<path d="M58,84 C52,136 60,168 76,170 L124,170 C140,168 148,136 142,84 Z" fill="${color}" /><circle cx="100" cy="44" r="14" fill="${color}" />`;
+      if (style === "anime_drill") return `<g fill="${color}"><ellipse cx="50" cy="100" rx="14" ry="26"/><ellipse cx="46" cy="140" rx="11" ry="24"/><ellipse cx="150" cy="100" rx="14" ry="26"/><ellipse cx="154" cy="140" rx="11" ry="24"/></g>`;
+      return "";
+    }
+
+    function getHairFrontSVG(style, color) {
+      if (style === "spiky" || style === "mullet") return `<path d="M54,82 C52,36 148,36 146,82 L134,68 L124,84 L110,62 L96,83 L82,64 L68,83 Z" fill="${color}" />`;
+      if (style === "hime") return `<path d="M52,90 C50,36 150,36 148,90 L148,120 L136,120 L136,78 L64,78 L64,120 L52,120 Z" fill="${color}" />`;
+      if (style === "curly" || style === "afro") return `<path d="M52,86 C51,34 149,34 148,86 Q134,68 120,82 Q100,62 80,82 Q66,68 52,86 Z" fill="${color}" />`;
+      return `<path d="M52,88 C50,36 150,36 148,88 C136,72 124,70 112,84 C100,68 84,68 72,84 C62,74 56,80 52,88 Z" fill="${color}" />`;
+    }
+
+    function getEyesSVG(style, color) {
+      if (style === "round") return `<circle cx="80" cy="96" r="7.5" fill="${color}" /><circle cx="77.5" cy="93.5" r="2.6" fill="#fff" /><circle cx="120" cy="96" r="7.5" fill="${color}" /><circle cx="117.5" cy="93.5" r="2.6" fill="#fff" />`;
+      if (style === "happy") return `<path d="M70,98 Q80,86 90,98" fill="none" stroke="${color}" stroke-width="4.2" stroke-linecap="round" /><path d="M110,98 Q120,86 130,98" fill="none" stroke="${color}" stroke-width="4.2" stroke-linecap="round" />`;
+      if (style === "grin_eyes") return `<path d="M70,92 L84,96 L70,101" fill="none" stroke="${color}" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M130,92 L116,96 L130,101" fill="none" stroke="${color}" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>`;
+      if (style === "sparkle") return `<ellipse cx="80" cy="96" rx="8" ry="9" fill="${color}" /><circle cx="77" cy="92.5" r="3.2" fill="#fff" /><circle cx="83" cy="99.5" r="1.6" fill="#fff" /><ellipse cx="120" cy="96" rx="8" ry="9" fill="${color}" /><circle cx="117" cy="92.5" r="3.2" fill="#fff" /><circle cx="123" cy="99.5" r="1.6" fill="#fff" />`;
+      if (style === "wink") return `<circle cx="80" cy="96" r="7.5" fill="${color}" /><circle cx="77.5" cy="93.5" r="2.6" fill="#fff" /><path d="M110,98 Q120,87 130,98" fill="none" stroke="${color}" stroke-width="4.2" stroke-linecap="round" />`;
+      if (style === "sleepy") return `<path d="M70,97 L90,97" stroke="${color}" stroke-width="3.8" stroke-linecap="round" /><path d="M110,97 L130,97" stroke="${color}" stroke-width="3.8" stroke-linecap="round" />`;
+      if (style === "chill") return `<line x1="70" y1="93" x2="90" y2="93" stroke="${color}" stroke-width="3.6" stroke-linecap="round" /><circle cx="80" cy="97.5" r="5" fill="${color}" /><line x1="110" y1="93" x2="130" y2="93" stroke="${color}" stroke-width="3.6" stroke-linecap="round" /><circle cx="120" cy="97.5" r="5" fill="${color}" />`;
+      if (style === "cat_eye") return `<ellipse cx="80" cy="96" rx="8.5" ry="6.5" fill="${color}" /><path d="M71,94 L65,88" stroke="${color}" stroke-width="2.8" stroke-linecap="round"/><ellipse cx="120" cy="96" rx="8.5" ry="6.5" fill="${color}" /><path d="M129,94 L135,88" stroke="${color}" stroke-width="2.8" stroke-linecap="round"/>`;
+      if (style === "sad") return `<circle cx="80" cy="97" r="7.5" fill="${color}" /><circle cx="78" cy="94" r="2.6" fill="#fff"/><path d="M70,89 L88,85" stroke="${color}" stroke-width="2.2"/><circle cx="120" cy="97" r="7.5" fill="${color}" /><circle cx="118" cy="94" r="2.6" fill="#fff"/><path d="M130,89 L112,85" stroke="${color}" stroke-width="2.2"/>`;
+      if (style === "heart") return `<text x="80" y="103" text-anchor="middle" font-size="19" fill="#e11d48">♥</text><text x="120" y="103" text-anchor="middle" font-size="19" fill="#e11d48">♥</text>`;
+      if (style === "star") return `<text x="80" y="103" text-anchor="middle" font-size="19" fill="${color}">★</text><text x="120" y="103" text-anchor="middle" font-size="19" fill="${color}">★</text>`;
+      if (style === "spiral") return `<circle cx="80" cy="96" r="7.5" fill="none" stroke="${color}" stroke-width="2.4"/><circle cx="80" cy="96" r="3" fill="none" stroke="${color}" stroke-width="2"/><circle cx="120" cy="96" r="7.5" fill="none" stroke="${color}" stroke-width="2.4"/><circle cx="120" cy="96" r="3" fill="none" stroke="${color}" stroke-width="2"/>`;
+      return "";
+    }
+
+    function getEyebrowsSVG(style, color) {
+      const bw = style === "thick" ? 5 : style === "thin" ? 2 : 3;
+      if (style === "soft" || style === "round" || style === "thin") return `<path d="M70,82 Q80,76 90,82" fill="none" stroke="${color}" stroke-width="${bw}" stroke-linecap="round" /><path d="M110,82 Q120,76 130,82" fill="none" stroke="${color}" stroke-width="${bw}" stroke-linecap="round" />`;
+      if (style === "straight" || style === "thick") return `<line x1="70" y1="82" x2="90" y2="82" stroke="${color}" stroke-width="${bw}" stroke-linecap="round" /><line x1="110" y1="82" x2="130" y2="82" stroke="${color}" stroke-width="${bw}" stroke-linecap="round" />`;
+      if (style === "raised") return `<path d="M70,84 Q80,80 90,83" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" /><path d="M110,79 Q120,72 130,80" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" />`;
+      if (style === "angry" || style === "sharp") return `<line x1="70" y1="77" x2="90" y2="84" stroke="${color}" stroke-width="3.4" stroke-linecap="round" /><line x1="110" y1="84" x2="130" y2="77" stroke="${color}" stroke-width="3.4" stroke-linecap="round" />`;
+      if (style === "sad") return `<path d="M70,84 Q80,81 90,77" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" /><path d="M110,77 Q120,81 130,84" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" />`;
+      if (style === "slit") return `<line x1="70" y1="82" x2="90" y2="82" stroke="${color}" stroke-width="3.6" stroke-linecap="round" /><line x1="110" y1="82" x2="120" y2="82" stroke="${color}" stroke-width="3.6" stroke-linecap="round" /><line x1="124" y1="82" x2="130" y2="82" stroke="${color}" stroke-width="3.6" stroke-linecap="round" />`;
+      return "";
+    }
+
+    function getNoseSVG(style) {
+      if (style === "dot") return `<circle cx="100" cy="105" r="2.1" fill="#b47b56" opacity="0.6" />`;
+      if (style === "small") return `<path d="M98,104 Q100,108 103,104" fill="none" stroke="#b47b56" stroke-width="2" stroke-linecap="round" opacity="0.7" />`;
+      if (style === "button") return `<ellipse cx="100" cy="105" rx="3.3" ry="2.1" fill="#b47b56" opacity="0.55" />`;
+      if (style === "tall") return `<path d="M100,98 L98,107 L103,107" fill="none" stroke="#b47b56" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.65" />`;
+      if (style === "line") return `<line x1="100" y1="100" x2="100" y2="107" stroke="#b47b56" stroke-width="2" stroke-linecap="round" opacity="0.65" />`;
+      if (style === "triangle") return `<polygon points="100,102 96,108 104,108" fill="#b47b56" opacity="0.55" />`;
+      if (style === "cat_nose") return `<polygon points="96,103 104,103 100,108" fill="#fb7185" />`;
+      if (style === "clown") return `<circle cx="100" cy="105" r="6" fill="#ef4444" /><circle cx="98" cy="103" r="1.8" fill="#fff" opacity="0.7" />`;
+      return "";
+    }
+
+    function getMouthSVG(style) {
+      if (style === "smile") return `<path d="M89,116 Q100,126 111,116" fill="none" stroke="#9f1239" stroke-width="3" stroke-linecap="round" />`;
+      if (style === "smirk") return `<path d="M91,118 Q102,120 110,114" fill="none" stroke="#9f1239" stroke-width="2.8" stroke-linecap="round" />`;
+      if (style === "flat") return `<line x1="91" y1="118" x2="109" y2="118" stroke="#9f1239" stroke-width="2.8" stroke-linecap="round" />`;
+      if (style === "cat") return `<path d="M89,116 Q94.5,122 100,116 Q105.5,122 111,116" fill="none" stroke="#9f1239" stroke-width="2.8" stroke-linecap="round" />`;
+      if (style === "surprised") return `<ellipse cx="100" cy="118" rx="5.5" ry="6.8" fill="#9f1239" />`;
+      if (style === "pout") return `<path d="M92,120 Q100,115 108,120" fill="none" stroke="#9f1239" stroke-width="2.8" stroke-linecap="round" />`;
+      if (style === "tongue") return `<path d="M89,115 Q100,124 111,115" fill="none" stroke="#9f1239" stroke-width="2.8" stroke-linecap="round" /><path d="M95.5,119 C95.5,128 104.5,128 104.5,119 Z" fill="#fb7185" />`;
+      if (style === "kiss") return `<path d="M96,114 Q102,117 96,120 Q102,122 96,125" fill="none" stroke="#e11d48" stroke-width="2.8" stroke-linecap="round" />`;
+      if (style === "grin") return `<path d="M87,115 Q100,127 113,115 Z" fill="#fff" stroke="#9f1239" stroke-width="2.3" stroke-linejoin="round" />`;
+      if (style === "laugh") return `<path d="M87,114 Q100,130 113,114 Z" fill="#e11d48" />`;
+      if (style === "wavy") return `<path d="M89,118 Q94.5,114 100,118 Q105.5,122 111,118" fill="none" stroke="#9f1239" stroke-width="2.8" stroke-linecap="round" />`;
+      if (style === "fang") return `<path d="M89,116 Q100,125 111,116" fill="none" stroke="#9f1239" stroke-width="2.8" stroke-linecap="round" /><polygon points="103,118 106,124 108,117" fill="#fff" />`;
+      return "";
+    }
+
+    function getBlushSVG(style, color) {
+      if (style === "round") return `<ellipse cx="67" cy="109" rx="9" ry="5" fill="${color}" opacity="0.55" /><ellipse cx="133" cy="109" rx="9" ry="5" fill="${color}" opacity="0.55" />`;
+      if (style === "wide") return `<ellipse cx="100" cy="109" rx="40" ry="6" fill="${color}" opacity="0.28" />`;
+      if (style === "anime") return `<g stroke="${color}" stroke-width="2.2" stroke-linecap="round" opacity="0.75"><line x1="62" y1="111" x2="66" y2="106" /><line x1="68" y1="112" x2="72" y2="107" /><line x1="128" y1="111" x2="132" y2="106" /><line x1="134" y1="112" x2="138" y2="107" /></g>`;
+      if (style === "freckles") return `<g fill="#b45309" opacity="0.55"><circle cx="66" cy="108" r="1.5" /><circle cx="71" cy="106" r="1.4" /><circle cx="69" cy="111" r="1.3" /><circle cx="134" cy="108" r="1.5" /><circle cx="129" cy="106" r="1.4" /><circle cx="131" cy="111" r="1.3" /></g>`;
+      if (style === "hearts") return `<text x="67" y="113" text-anchor="middle" font-size="11" fill="${color}">♥</text><text x="133" y="113" text-anchor="middle" font-size="11" fill="${color}">♥</text>`;
+      if (style === "stars") return `<text x="67" y="113" text-anchor="middle" font-size="11" fill="#facc15">★</text><text x="133" y="113" text-anchor="middle" font-size="11" fill="#facc15">★</text>`;
+      if (style === "bandaid") return `<rect x="58" y="104" width="16" height="7.5" rx="3" transform="rotate(-12 66 108)" fill="#fde68a" stroke="#d97706" stroke-width="1" />`;
+      return "";
+    }
+
+    function getEyeshadowSVG(style, color) {
+      if (style === "none") return "";
+      const esMap = { soft: "#f9a8d4", lavender: "#d8b4fe", sunset: "#fdba74", ocean: "#93c5fd", mint: "#86efac", smokey: "#64748b", glam: "#f472b6", gold: "#facc15" };
+      const col = color || esMap[style] || "#f9a8d4";
+      return `<ellipse cx="80" cy="94" rx="13" ry="7.5" fill="${col}" opacity="0.55" /><ellipse cx="120" cy="94" rx="13" ry="7.5" fill="${col}" opacity="0.55" />${(style === "glam" || style === "gold") ? `<circle cx="71" cy="89" r="1.8" fill="#fff"/><circle cx="129" cy="89" r="1.8" fill="#fff"/>` : ""}`;
+    }
+
+    function getAccessorySVG(id, hairColor) {
+      if (id === "bow") return `<g transform="translate(66,52) rotate(-18)"><path d="M0,0 L-13,-8 L-13,8 Z" fill="#fb7185" /><path d="M0,0 L13,-8 L13,8 Z" fill="#fb7185" /><circle cx="0" cy="0" r="4" fill="#ffe4e6" /></g>`;
+      if (id === "star_clips") return `<text x="64" y="64" font-size="15" fill="#facc15">★</text><text x="126" y="66" font-size="12" fill="#38bdf8">★</text>`;
+      if (id === "glasses") return `<g fill="none" stroke="#334155" stroke-width="2.8"><circle cx="80" cy="96" r="13" /><circle cx="120" cy="96" r="13" /><line x1="93" y1="96" x2="107" y2="96" /></g>`;
+      if (id === "sunglasses") return `<g><rect x="64" y="87" width="31" height="18" rx="6" fill="#0f172a" /><rect x="105" y="87" width="31" height="18" rx="6" fill="#0f172a" /><line x1="95" y1="94" x2="105" y2="94" stroke="#0f172a" stroke-width="3.5" /></g>`;
+      if (id === "beret") return `<ellipse cx="100" cy="43" rx="40" ry="13" transform="rotate(-10 100 43)" fill="#be123c" />`;
+      if (id === "headphones") return `<path d="M48,94 C48,34 152,34 152,94" fill="none" stroke="#334155" stroke-width="6"/><rect x="40" y="82" width="14" height="28" rx="5" fill="#06b6d4"/><rect x="146" y="82" width="14" height="28" rx="5" fill="#06b6d4"/>`;
+      if (id === "crown") return `<path d="M74,47 L80,22 L92,38 L100,16 L108,38 L120,22 L126,47 Z" fill="#facc15" stroke="#ca8a04" stroke-width="2" stroke-linejoin="round" />`;
+      if (id === "halo") return `<ellipse cx="100" cy="24" rx="30" ry="8" fill="none" stroke="#fde047" stroke-width="4.5" />`;
+      if (id === "flower_crown") return `<g><circle cx="68" cy="52" r="6" fill="#f472b6"/><circle cx="88" cy="46" r="6" fill="#facc15"/><circle cx="112" cy="46" r="6" fill="#fb7185"/><circle cx="132" cy="52" r="6" fill="#a855f7"/></g>`;
+      if (id === "cat_ears") return `<path d="M58,56 L52,24 L80,46 Z" fill="${hairColor}" /><path d="M60,52 L56,32 L74,46 Z" fill="#fda4af" /><path d="M142,56 L148,24 L120,46 Z" fill="${hairColor}" /><path d="M140,52 L144,32 L126,46 Z" fill="#fda4af" />`;
+      if (id === "bunny_ears") return `<ellipse cx="76" cy="30" rx="10" ry="23" transform="rotate(-12 76 30)" fill="#fff" stroke="#cbd5e1" stroke-width="2"/><ellipse cx="124" cy="30" rx="10" ry="23" transform="rotate(12 124 30)" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>`;
+      return "";
+    }
+
+    function getTopSVG(topObj, skinColor) {
+      const c = topObj.color;
+      const bodyH = topObj.crop ? 34 : 46;
+      const armCol = topObj.sleeve === "none" ? skinColor : topObj.sleeve === "off" ? skinColor : c;
+      const arms = topObj.sleeve === "wide"
+        ? `<path d="M74,142 L48,180 L68,186 L79,154 Z" fill="${c}"/><path d="M126,142 L152,180 L132,186 L121,154 Z" fill="${c}"/><circle cx="59" cy="183" r="6.5" fill="${skinColor}"/><circle cx="141" cy="183" r="6.5" fill="${skinColor}"/>`
+        : `<path d="M74,142 L56,178 L66,184 L79,154 Z" fill="${armCol}"/><path d="M126,142 L144,178 L134,184 L121,154 Z" fill="${armCol}"/><circle cx="59" cy="183" r="6.5" fill="${skinColor}"/><circle cx="141" cy="183" r="6.5" fill="${skinColor}"/>`;
+      const torso = `<rect x="74" y="138" width="52" height="${bodyH}" rx="12" fill="${c}" />`;
+      let detail = "";
+      if (topObj.inner) detail += `<rect x="91" y="138" width="18" height="${bodyH}" fill="${topObj.inner}"/>`;
+      if (topObj.collar) detail += `<path d="M88,138 L100,152 L112,138 Z" fill="${topObj.collar}"/>`;
+      if (topObj.tie) detail += `<polygon points="97,148 103,148 100,164" fill="${topObj.tie}"/>`;
+      if (topObj.pocket) detail += `<path d="M86,162 L114,162 L110,175 L90,175 Z" fill="#000" opacity="0.16"/>`;
+      if (topObj.stripe) detail += `<line x1="74" y1="156" x2="126" y2="156" stroke="${topObj.stripe}" stroke-width="5"/>`;
+      if (topObj.star) detail += `<text x="100" y="162" text-anchor="middle" font-size="16" fill="${topObj.star}">★</text>`;
+      if (topObj.obi) detail += `<rect x="74" y="168" width="52" height="10" fill="${topObj.obi}"/>`;
+      if (topObj.sailor) detail += `<path d="M74,138 L126,138 L100,158 Z" fill="${topObj.sailor}"/><rect x="94" y="150" width="12" height="12" rx="3" fill="#ef4444"/>`;
+      if (topObj.lace) detail += `<path d="M78,144 Q89,150 100,144 Q111,150 122,144" fill="none" stroke="#f472b6" stroke-width="2.5"/>`;
+      return `${arms}${torso}${detail}`;
+    }
+
+    function getBottomSVG(botObj) {
+      const c = botObj.color;
+      if (botObj.type === "pleat") {
+        return `<path d="M76,178 L124,178 L138,212 Q100,218 62,212 Z" fill="${c}" /><line x1="88" y1="178" x2="82" y2="213" stroke="#000" opacity="0.12" stroke-width="2"/><line x1="100" y1="178" x2="100" y2="215" stroke="#000" opacity="0.12" stroke-width="2"/><line x1="112" y1="178" x2="118" y2="213" stroke="#000" opacity="0.12" stroke-width="2"/>${botObj.plaid ? `<line x1="70" y1="195" x2="130" y2="195" stroke="#fff" opacity="0.5" stroke-width="2.5"/>` : ""}`;
+      }
+      if (botObj.type === "short") {
+        return `<rect x="74" y="178" width="24" height="24" rx="5" fill="${c}" /><rect x="102" y="178" width="24" height="24" rx="5" fill="${c}" /><rect x="74" y="178" width="52" height="8" rx="3" fill="${c}" />`;
+      }
+      if (botObj.type === "pants") {
+        return `<rect x="74" y="178" width="22" height="62" rx="6" fill="${c}" /><rect x="104" y="178" width="22" height="62" rx="6" fill="${c}" /><rect x="74" y="178" width="52" height="14" rx="4" fill="${c}" />`;
+      }
+      if (botObj.type === "wide") {
+        return `<path d="M74,178 L98,178 L96,242 L70,242 Z" fill="${c}" /><path d="M102,178 L126,178 L130,242 L104,242 Z" fill="${c}" />`;
+      }
+      if (botObj.type === "long") {
+        return `<path d="M76,178 L124,178 L142,238 Q100,244 58,238 Z" fill="${c}" />`;
+      }
+      if (botObj.type === "fluffy") {
+        return `<path d="M74,178 L126,178 L146,222 Q100,232 54,222 Z" fill="${c}" />${botObj.lace ? `<path d="M56,221 Q78,228 100,221 Q122,228 144,221" fill="none" stroke="#fff" stroke-width="3.5"/>` : ""}${botObj.star ? `<text x="82" y="208" font-size="11" fill="#fde047">★</text><text x="114" y="202" font-size="9" fill="#fff">✦</text>` : ""}`;
+      }
+      return "";
+    }
+
+    function getSockLegSVG(sockObj, x) {
+      if (!sockObj || sockObj.id === "none") return "";
+      const yTop = sockObj.len === "thigh" ? 214 : sockObj.len === "crew" ? 232 : 244;
+      const h = 258 - yTop;
+      let extra = "";
+      if (sockObj.stripe) extra = `<rect x="${x}" y="${yTop + 4}" width="18" height="4" fill="${sockObj.stripe}"/><rect x="${x}" y="${yTop + 12}" width="18" height="4" fill="${sockObj.stripe}"/>`;
+      if (sockObj.lace) extra = `<path d="M${x},${yTop} Q${x + 4.5},${yTop - 5} ${x + 9},${yTop} Q${x + 13.5},${yTop - 5} ${x + 18},${yTop}" fill="none" stroke="#fff" stroke-width="3"/>`;
+      if (sockObj.heart) extra = `<text x="${x + 9}" y="${yTop + 15}" text-anchor="middle" font-size="9" fill="#fb7185">♥</text>`;
+      if (sockObj.star) extra = `<text x="${x + 9}" y="${yTop + 16}" text-anchor="middle" font-size="9" fill="#7c3aed">★</text>`;
+      return `<rect x="${x}" y="${yTop}" width="18" height="${h}" rx="3" fill="${sockObj.color}" />${extra}`;
+    }
+
+    function getShoeSVG(shoeObj, x, isLeft) {
+      if (!shoeObj || shoeObj.id === "bare") return `<ellipse cx="${x + 9}" cy="259" rx="11" ry="6" fill="${state.avatar.skinColor}" />`;
+      const cx = isLeft ? x + 6 : x + 12;
+      if (shoeObj.style === "boot") return `<rect x="${x - 1}" y="236" width="20" height="24" rx="4" fill="${shoeObj.color}" /><ellipse cx="${cx}" cy="260" rx="13" ry="6.5" fill="${shoeObj.color}" />`;
+      if (shoeObj.style === "sneaker") return `<ellipse cx="${cx}" cy="258" rx="13.5" ry="7.5" fill="${shoeObj.color}" stroke="#cbd5e1" stroke-width="1.2"/><path d="M${x - 1},261 L${x + 19},261" stroke="${shoeObj.accent || "#38bdf8"}" stroke-width="2.8" stroke-linecap="round"/>`;
+      if (shoeObj.style === "sandal") return `<ellipse cx="${cx}" cy="260" rx="12.5" ry="5" fill="${shoeObj.color}" /><line x1="${x + 1}" y1="255" x2="${x + 17}" y2="255" stroke="${shoeObj.color}" stroke-width="3.5" stroke-linecap="round"/>`;
+      if (shoeObj.style === "bear") return `<ellipse cx="${cx}" cy="258" rx="13.5" ry="7.5" fill="${shoeObj.color}" /><circle cx="${x + 4}" cy="252" r="3" fill="#92400e"/><circle cx="${x + 14}" cy="252" r="3" fill="#92400e"/>`;
+      if (shoeObj.style === "heel") return `<ellipse cx="${cx}" cy="258" rx="12.5" ry="6.5" fill="${shoeObj.color}" /><circle cx="${cx}" cy="255" r="2.2" fill="#fde047"/>`;
+      return `<ellipse cx="${cx}" cy="258" rx="12.5" ry="6.8" fill="${shoeObj.color}" /><path d="M${x + 1},254 L${x + 17},254" stroke="#ffffff" stroke-width="1.5" opacity="0.6"/>`;
+    }
+
+    function generateFullBodyAvatarSVG(av) {
+      const topObj = TOPS.find(t => t.id === av.top) || TOPS[0];
+      const botObj = BOTTOMS.find(b => b.id === av.bottom) || BOTTOMS[0];
+      const sockObj = SOCKS.find(s => s.id === av.socks) || SOCKS[0];
+      const shoeObj = SHOES.find(s => s.id === av.shoes) || SHOES[0];
+      const bgObj = BACKGROUNDS.find(b => b.id === av.background) || BACKGROUNDS[0];
+      const gradStops = bgObj.grad.map((c, i) => `<stop offset="${(i / Math.max(1, bgObj.grad.length - 1)) * 100}%" stop-color="${c}" />`).join("");
+
+      return `
+        <svg viewBox="0 0 200 280" class="w-full h-full">
+          <defs><linearGradient id="fbBgGrad" x1="0" y1="0" x2="1" y2="1">${gradStops}</linearGradient></defs>
+          <rect x="0" y="0" width="200" height="280" fill="url(#fbBgGrad)" />
+          <ellipse cx="100" cy="264" rx="46" ry="9" fill="#0f172a" opacity="0.16" />
+          ${getHairBackSVG(av.hairStyle, av.hairColor)}
+          <rect x="76" y="200" width="18" height="58" rx="7" fill="${av.skinColor}" />
+          <rect x="106" y="200" width="18" height="58" rx="7" fill="${av.skinColor}" />
+          ${getSockLegSVG(sockObj, 76)}
+          ${getSockLegSVG(sockObj, 106)}
+          ${getShoeSVG(shoeObj, 76, true)}
+          ${getShoeSVG(shoeObj, 106, false)}
+          ${getBottomSVG(botObj)}
+          ${getTopSVG(topObj, av.skinColor)}
+          <rect x="90" y="124" width="20" height="20" rx="7" fill="${av.skinColor}" />
+          <circle cx="54" cy="96" r="9" fill="${av.skinColor}" />
+          <circle cx="146" cy="96" r="9" fill="${av.skinColor}" />
+          <rect x="54" y="46" width="92" height="86" rx="42" fill="${av.skinColor}" />
+          ${getEyeshadowSVG(av.eyeshadowStyle, av.eyeshadowColor)}
+          ${getBlushSVG(av.blushStyle, av.blushColor)}
+          ${getEyesSVG(av.eyeStyle, av.eyeColor)}
+          ${getEyebrowsSVG(av.eyebrowStyle, av.hairColor)}
+          ${getNoseSVG(av.noseStyle)}
+          ${getMouthSVG(av.mouthStyle)}
+          ${getHairFrontSVG(av.hairStyle, av.hairColor)}
+          ${getAccessorySVG(av.accessory, av.hairColor)}
+        </svg>
+      `;
+    }
+
+    function getPartThumbnailSVG(category, item) {
+      const av = state.avatar;
+      if (category === "hair") return `<svg viewBox="40 20 120 135" class="w-11 h-11 rounded-xl bg-pink-50/70">${getHairBackSVG(item.id, av.hairColor)}<rect x="56" y="48" width="88" height="80" rx="40" fill="${av.skinColor}" />${getHairFrontSVG(item.id, av.hairColor)}</svg>`;
+      if (category === "top") return `<svg viewBox="46 132 108 62" class="w-12 h-10 rounded-xl bg-sky-50/70">${getTopSVG(item, av.skinColor)}</svg>`;
+      if (category === "bottom") return `<svg viewBox="52 174 96 74" class="w-12 h-10 rounded-xl bg-purple-50/70">${getBottomSVG(item)}</svg>`;
+      if (category === "socks") return `<svg viewBox="68 206 64 60" class="w-11 h-11 rounded-xl bg-purple-50/70"><rect x="76" y="210" width="18" height="48" rx="6" fill="${av.skinColor}"/><rect x="106" y="210" width="18" height="48" rx="6" fill="${av.skinColor}"/>${getSockLegSVG(item, 76)}${getSockLegSVG(item, 106)}</svg>`;
+      if (category === "shoes") return `<svg viewBox="66 232 68 38" class="w-11 h-9 rounded-xl bg-emerald-50/70">${getShoeSVG(item, 76, true)}${getShoeSVG(item, 106, false)}</svg>`;
+      if (category === "eyes") return `<svg viewBox="58 76 84 40" class="w-12 h-8 rounded-lg bg-amber-50/70">${getEyesSVG(item.id, av.eyeColor)}</svg>`;
+      if (category === "eyebrows") return `<svg viewBox="60 68 80 28" class="w-12 h-8 rounded-lg bg-amber-50/70">${getEyebrowsSVG(item.id, av.hairColor)}</svg>`;
+      if (category === "nose") return `<svg viewBox="82 92 36 28" class="w-10 h-8 rounded-lg bg-amber-50/70">${getNoseSVG(item.id)}</svg>`;
+      if (category === "mouth") return `<svg viewBox="76 104 48 30" class="w-11 h-8 rounded-lg bg-amber-50/70">${getMouthSVG(item.id)}</svg>`;
+      if (category === "blush") return `<svg viewBox="50 96 100 28" class="w-12 h-8 rounded-lg bg-amber-50/70">${getBlushSVG(item.id, av.blushColor)}</svg>`;
+      if (category === "eyeshadow") return `<svg viewBox="58 76 84 40" class="w-12 h-8 rounded-lg bg-amber-50/70">${getEyeshadowSVG(item.id, av.eyeshadowColor)}${getEyesSVG("round", "#334155")}</svg>`;
+      if (category === "accessory") return `<svg viewBox="40 12 120 105" class="w-11 h-11 rounded-xl bg-yellow-50/70">${getAccessorySVG(item.id, av.hairColor)}</svg>`;
+      if (category === "background") {
+        const stops = item.grad.map((c, i) => `<stop offset="${(i / Math.max(1, item.grad.length - 1)) * 100}%" stop-color="${c}"/>`).join("");
+        return `<svg viewBox="0 0 40 40" class="w-10 h-10 rounded-xl border border-white shadow-sm"><defs><linearGradient id="bgT_${item.id}" x1="0" y1="0" x2="1" y2="1">${stops}</linearGradient></defs><rect width="40" height="40" rx="8" fill="url(#bgT_${item.id})"/></svg>`;
+      }
+      return "";
+    }
+
+    function refreshAllAvatars() {
+      const svg = generateFullBodyAvatarSVG(state.avatar);
+      document.getElementById("quizAvatarContainer").innerHTML = svg;
+      document.getElementById("skinAvatarPreview").innerHTML = svg;
+    }
+
+    // =========================================================================
+    // 6. TIỆN ÍCH UI, QUIZ & TỦ ĐỒ
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 2300);
+    }
+
+    function showModal({ icon, title, message, customEl, buttons }) {
+      const overlay = document.getElementById("modalOverlay");
+      document.getElementById("modalIcon").textContent = icon || "✨";
+      document.getElementById("modalTitle").textContent = title || "";
+      document.getElementById("modalMessage").textContent = message || "";
+      const customBox = document.getElementById("modalCustomContent");
+      customBox.innerHTML = "";
+      if (customEl) customBox.appendChild(customEl);
+      const btnArea = document.getElementById("modalButtons");
+      btnArea.innerHTML = "";
+      buttons.forEach(b => {
+        const btn = document.createElement("button");
+        btn.className = b.className || "btn-candy w-full py-2.5 rounded-xl font-black text-sm";
+        btn.textContent = b.text;
+        btn.onclick = () => {
+          sfx.click();
+          if (b.keepOpen !== true) overlay.classList.add("hidden");
+          if (b.onClick) b.onClick();
+        };
+        btnArea.appendChild(btn);
+      });
+      overlay.classList.remove("hidden");
+    }
+
+    function launchConfetti() {
+      const colors = ["#f43f5e", "#facc15", "#38bdf8", "#a855f7", "#34d399", "#fb923c"];
+      const cx = window.innerWidth / 2, cy = window.innerHeight / 3;
+      for (let i = 0; i < 28; i++) {
+        const p = document.createElement("div");
+        p.className = "confetti-piece";
+        p.style.left = cx + "px";
+        p.style.top = cy + "px";
+        p.style.backgroundColor = colors[i % colors.length];
+        const angle = (Math.PI * 2 * i) / 28 + Math.random() * 0.3;
+        const dist = 80 + Math.random() * 140;
+        p.style.setProperty("--tx", Math.cos(angle) * dist + "px");
+        p.style.setProperty("--ty", Math.sin(angle) * dist - 40 + "px");
+        document.body.appendChild(p);
+        setTimeout(() => p.remove(), 1400);
+      }
+    }
+
+    function updateHeaderUI() {
+      document.getElementById("uiUserName").textContent = state.userName || "Khách";
+      document.getElementById("uiHearts").textContent = state.hearts;
+      document.getElementById("uiCoins").textContent = state.coins;
+      document.getElementById("btnSoundToggle").textContent = state.soundOn ? "🔊" : "🔇";
+    }
+
+    function switchScreen(screenName) {
+      currentScreen = screenName;
+      document.getElementById("screenQuiz").classList.toggle("hidden", screenName !== "quiz");
+      document.getElementById("screenSkin").classList.toggle("hidden", screenName !== "skin");
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        const active = btn.dataset.nav === screenName;
+        btn.classList.toggle("bg-pink-50", active);
+        btn.classList.toggle("text-pink-600", active);
+        btn.classList.toggle("font-black", active);
+        btn.classList.toggle("text-slate-500", !active);
+        btn.classList.toggle("font-bold", !active);
+      });
+      if (screenName === "quiz" && !currentQuestion) renderQuizQuestion();
+      if (screenName === "skin") renderSkinBuilder();
+      refreshAllAvatars();
+      updateHeaderUI();
+    }
+
+    function openBuyHeartModal() {
+      showModal({
+        icon: "❤️",
+        title: "Mua thêm tim",
+        message: `Cậu đang có ${state.hearts}/${state.maxHearts} tim và ${state.coins} xu. Giá: 100 xu / đầy 5 tim!`,
+        buttons: [
+          {
+            text: "🪙 Hồi đầy 5 tim (100 xu)",
+            className: "btn-candy w-full py-3 rounded-xl bg-rose-500 text-white font-black text-sm shadow-[0_4px_0_#be123c]",
+            onClick: () => {
+              if (state.hearts >= state.maxHearts) { showToast("Tim cậu đang đầy rồi nè!"); return; }
+              if (state.coins < 100) { showToast("Chưa đủ 100 xu! Trả lời đúng để kiếm thêm nhé!"); return; }
+              state.coins -= 100;
+              state.hearts = state.maxHearts;
+              sfx.buy(); saveState(); updateHeaderUI();
+              showToast("Đã hồi đầy 5 tim! Chơi tiếp thôi!");
+            }
+          },
+          { text: "Đóng", className: "btn-candy w-full py-2.5 rounded-xl bg-slate-100 text-slate-700 font-black text-sm" }
+        ]
+      });
+    }
+
+    function openOutOfHeartsModal() {
+      showModal({
+        icon: "💔",
+        title: "Ôi hết tim mất rồi!",
+        message: "Chọn cách để tiếp tục chơi nhé:",
+        buttons: [
+          {
+            text: "🪙 Hồi đầy 5 tim (100 xu)",
+            className: "btn-candy w-full py-3 rounded-xl bg-rose-500 text-white font-black text-sm shadow-[0_4px_0_#be123c]",
+            onClick: () => {
+              if (state.coins >= 100) {
+                state.coins -= 100; state.hearts = state.maxHearts;
+                sfx.buy(); saveState(); updateHeaderUI();
+                showToast("Đã hồi đầy 5 tim!");
+              } else {
+                showToast("Chưa đủ 100 xu! Hãy nhận 1 tim miễn phí nhé.");
+                setTimeout(openOutOfHeartsModal, 200);
+              }
+            }
+          },
+          {
+            text: "🎁 Nhận 1 tim miễn phí để chơi tiếp",
+            className: "btn-candy w-full py-3 rounded-xl bg-emerald-500 text-white font-black text-sm shadow-[0_4px_0_#047857]",
+            onClick: () => {
+              state.hearts = 1; sfx.win(); saveState(); updateHeaderUI();
+              showToast("Đã tặng cậu 1 tim miễn phí!");
+            }
+          }
+        ]
+      });
+    }
+
+    function renderQuizQuestion() {
+      currentQuestion = getNextQuestion();
+      hintUsedThisLevel = false;
+      levelSolved = false;
+      document.getElementById("quizQuestionText").textContent = currentQuestion.q;
+      document.getElementById("quizHintBox").classList.add("hidden");
+      document.getElementById("quizFeedbackBox").classList.add("hidden");
+      document.getElementById("btnNextQuestion").classList.add("hidden");
+
+      const letters = ["A", "B", "C", "D"];
+      const container = document.getElementById("quizOptionsContainer");
+      container.innerHTML = "";
+      currentQuestion.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "quiz-opt btn-candy w-full text-left bg-white hover:bg-pink-50 border-2 border-slate-200 rounded-2xl p-3.5 shadow-sm flex items-center gap-3 font-extrabold text-slate-800 text-base";
+        btn.dataset.idx = idx;
+        btn.innerHTML = `<span class="w-8 h-8 rounded-xl bg-gradient-to-br from-pink-400 to-orange-400 text-white font-black text-sm flex items-center justify-center shrink-0">${letters[idx]}</span><span class="flex-1 leading-snug">${opt}</span>`;
+        btn.onclick = () => handleAnswer(idx, btn);
+        container.appendChild(btn);
+      });
+    }
+
+    function handleAnswer(selectedIdx, btnEl) {
+      if (levelSolved) return;
+      if (state.hearts <= 0) { openOutOfHeartsModal(); return; }
+      const fbBox = document.getElementById("quizFeedbackBox");
+      const fbIcon = document.getElementById("quizFeedbackIcon");
+      const fbTitle = document.getElementById("quizFeedbackTitle");
+      const fbDesc = document.getElementById("quizFeedbackDesc");
+      const nextBtn = document.getElementById("btnNextQuestion");
+
+      if (selectedIdx === currentQuestion.answer) {
+        levelSolved = true; sfx.win(); launchConfetti();
+        btnEl.classList.remove("bg-white", "border-slate-200");
+        btnEl.classList.add("bg-emerald-100", "border-emerald-500", "text-emerald-900");
+        state.coins += 10; saveState(); updateHeaderUI();
+        fbBox.className = "rounded-2xl p-3.5 border-2 border-emerald-400 bg-emerald-50 shadow-md animate-pop";
+        fbIcon.textContent = "🎉";
+        fbTitle.textContent = "Chính xác! +10 xu 🪙";
+        fbTitle.className = "font-black text-base text-emerald-700";
+        fbDesc.textContent = currentQuestion.explain;
+        nextBtn.classList.remove("hidden");
+      } else {
+        sfx.wrong();
+        state.hearts = Math.max(0, state.hearts - 1); saveState(); updateHeaderUI();
+        const screen = document.getElementById("screenQuiz");
+        screen.classList.remove("animate-shake"); void screen.offsetWidth; screen.classList.add("animate-shake");
+        btnEl.classList.remove("bg-white", "border-slate-200");
+        btnEl.classList.add("bg-rose-100", "border-rose-400", "text-rose-800", "opacity-65");
+        btnEl.disabled = true;
+        fbBox.className = "rounded-2xl p-3.5 border-2 border-rose-300 bg-rose-50 shadow-md animate-pop";
+        fbIcon.textContent = "😜";
+        fbTitle.textContent = "Sai mất tiêu! Trừ 1 tim ❤️";
+        fbTitle.className = "font-black text-base text-rose-600";
+        fbDesc.textContent = "Thử chọn đáp án khác nha!";
+        nextBtn.classList.add("hidden");
+        if (state.hearts <= 0) setTimeout(openOutOfHeartsModal, 450);
+      }
+    }
+
+    function useHint() {
+      if (levelSolved) return;
+      if (hintUsedThisLevel) { showToast("Câu này cậu đã dùng gợi ý rồi!"); return; }
+      if (state.coins < 50) { showToast("Chưa đủ 50 xu để mua gợi ý!"); return; }
+      state.coins -= 50; hintUsedThisLevel = true; sfx.hint(); saveState(); updateHeaderUI();
+      const wrongIndices = [0, 1, 2, 3].filter(i => i !== currentQuestion.answer).sort(() => Math.random() - 0.5).slice(0, 2);
+      document.querySelectorAll(".quiz-opt").forEach(btn => {
+        if (wrongIndices.includes(Number(btn.dataset.idx))) {
+          btn.disabled = true; btn.classList.add("opacity-30", "line-through");
+        }
+      });
+      document.getElementById("quizHintText").textContent = currentQuestion.hint + " (Đã loại 2 đáp án sai!)";
+      document.getElementById("quizHintBox").classList.remove("hidden");
+    }
+
+    function isUnlocked(category, id, price) {
+      if (price === 0) return true;
+      return state.unlockedItems.includes(`${category}:${id}`);
+    }
+
+    function selectOrBuyItem(category, item, stateKey) {
+      if (isUnlocked(category, item.id, item.price)) {
+        sfx.click(); state.avatar[stateKey] = item.id; saveState(); refreshAllAvatars(); renderSkinBuilder();
+      } else {
+        showModal({
+          icon: "🛍️",
+          title: `Mở khóa ${item.name}`,
+          message: `Món đồ xinh này có giá ${item.price} xu. Cậu có muốn mua không?`,
+          buttons: [
+            {
+              text: `🪙 Mua ngay (${item.price} xu)`,
+              className: "btn-candy w-full py-3 rounded-xl bg-purple-600 text-white font-black text-sm shadow-[0_4px_0_#581c87]",
+              onClick: () => {
+                if (state.coins < item.price) { showToast(`Cần ${item.price} xu! Trả lời đúng để kiếm thêm nha.`); return; }
+                state.coins -= item.price; state.unlockedItems.push(`${category}:${item.id}`);
+                state.avatar[stateKey] = item.id; sfx.buy(); saveState(); updateHeaderUI(); refreshAllAvatars(); renderSkinBuilder();
+                showToast(`Đã mua ${item.name}! Đẹp xỉu luôn!`);
+              }
+            },
+            { text: "Để sau", className: "btn-candy w-full py-2.5 rounded-xl bg-slate-100 text-slate-700 font-black text-sm" }
+          ]
+        });
+      }
+    }
+
+    function renderColorRow(title, colors, currentColor, onPick) {
+      const wrap = document.createElement("div");
+      wrap.innerHTML = `<p class="text-xs font-black text-slate-600 mb-1.5">${title}</p>`;
+      const row = document.createElement("div");
+      row.className = "flex flex-wrap gap-2";
+      colors.forEach(hex => {
+        const dot = document.createElement("button");
+        dot.className = `btn-candy w-8 h-8 rounded-full border-2 shadow-sm ${currentColor === hex ? "border-slate-900 scale-110 ring-2 ring-pink-300" : "border-white"}`;
+        dot.style.backgroundColor = hex;
+        dot.onclick = () => { sfx.click(); onPick(hex); saveState(); refreshAllAvatars(); renderSkinBuilder(); };
+        row.appendChild(dot);
+      });
+      wrap.appendChild(row);
+      return wrap;
+    }
+
+    function renderItemGrid(category, items, stateKey) {
+      const grid = document.createElement("div");
+      grid.className = "grid grid-cols-2 gap-2";
+      items.forEach(item => {
+        const unlocked = isUnlocked(category, item.id, item.price);
+        const active = state.avatar[stateKey] === item.id;
+        const btn = document.createElement("button");
+        btn.className = `btn-candy rounded-2xl p-2 border-2 flex flex-col items-center gap-1 text-center ${active ? "bg-purple-100 border-purple-500 text-purple-900 shadow-sm" : "bg-slate-50 border-slate-200 text-slate-700"}`;
+        btn.innerHTML = `
+          <div class="flex items-center justify-center">${getPartThumbnailSVG(category, item)}</div>
+          <span class="text-xs font-black leading-tight">${item.name}</span>
+          <span class="text-[10px] font-black px-2 py-0.5 rounded-full ${unlocked ? (active ? "bg-purple-500 text-white" : "bg-emerald-100 text-emerald-700") : "bg-amber-100 text-amber-700"}">
+            ${unlocked ? (active ? "Đang dùng" : "Sở hữu") : `🔒 ${item.price} xu`}
+          </span>
+        `;
+        btn.onclick = () => selectOrBuyItem(category, item, stateKey);
+        grid.appendChild(btn);
+      });
+      return grid;
+    }
+
+    function renderSkinBuilder() {
+      const tabsEl = document.getElementById("skinCategoryTabs");
+      tabsEl.innerHTML = "";
+      SKIN_TABS.forEach(t => {
+        const btn = document.createElement("button");
+        const active = t.id === activeSkinTab;
+        btn.className = `btn-candy shrink-0 px-3 py-1.5 rounded-xl text-xs font-black border-2 ${active ? "bg-purple-500 text-white border-purple-500" : "bg-slate-50 text-slate-600 border-slate-200"}`;
+        btn.textContent = t.label;
+        btn.onclick = () => { sfx.click(); activeSkinTab = t.id; renderSkinBuilder(); };
+        tabsEl.appendChild(btn);
+      });
+
+      const area = document.getElementById("skinOptionsArea");
+      area.innerHTML = "";
+
+      if (activeSkinTab === "skin") {
+        const note = document.createElement("p");
+        note.className = "text-xs font-black text-emerald-600";
+        note.textContent = "✨ Tất cả 14 màu da đều MIỄN PHÍ 100%:";
+        area.appendChild(note);
+        const grid = document.createElement("div");
+        grid.className = "grid grid-cols-5 gap-2";
+        SKIN_TONES.forEach(st => {
+          const b = document.createElement("button");
+          b.className = "flex flex-col items-center gap-1";
+          b.innerHTML = `<span class="btn-candy w-11 h-11 rounded-full border-4 shadow-sm ${state.avatar.skinColor === st.hex ? "border-purple-600 scale-110" : "border-white"}" style="background:${st.hex}"></span><span class="text-[10px] font-bold text-slate-600 text-center leading-tight">${st.name}</span>`;
+          b.onclick = () => { sfx.click(); state.avatar.skinColor = st.hex; saveState(); refreshAllAvatars(); renderSkinBuilder(); };
+          grid.appendChild(b);
+        });
+        area.appendChild(grid);
+      } else if (activeSkinTab === "hair") {
+        area.appendChild(renderItemGrid("hair", HAIR_STYLES, "hairStyle"));
+        area.appendChild(renderColorRow("Màu tóc (Miễn phí):", HAIR_COLORS, state.avatar.hairColor, hex => state.avatar.hairColor = hex));
+      } else if (activeSkinTab === "top") {
+        area.appendChild(renderItemGrid("top", TOPS, "top"));
+      } else if (activeSkinTab === "bottom") {
+        area.appendChild(renderItemGrid("bottom", BOTTOMS, "bottom"));
+      } else if (activeSkinTab === "socks") {
+        area.appendChild(renderItemGrid("socks", SOCKS, "socks"));
+      } else if (activeSkinTab === "shoes") {
+        area.appendChild(renderItemGrid("shoes", SHOES, "shoes"));
+      } else if (activeSkinTab === "eyes") {
+        area.appendChild(renderItemGrid("eyes", EYE_STYLES, "eyeStyle"));
+        area.appendChild(renderColorRow("Màu mắt (Miễn phí):", EYE_COLORS, state.avatar.eyeColor, hex => state.avatar.eyeColor = hex));
+      } else if (activeSkinTab === "eyebrows") {
+        area.appendChild(renderItemGrid("eyebrows", EYEBROW_STYLES, "eyebrowStyle"));
+      } else if (activeSkinTab === "nose") {
+        area.appendChild(renderItemGrid("nose", NOSE_STYLES, "noseStyle"));
+      } else if (activeSkinTab === "mouth") {
+        area.appendChild(renderItemGrid("mouth", MOUTH_STYLES, "mouthStyle"));
+      } else if (activeSkinTab === "blush") {
+        area.appendChild(renderItemGrid("blush", BLUSH_STYLES, "blushStyle"));
+        area.appendChild(renderColorRow("Màu má hồng (Miễn phí):", BLUSH_COLORS, state.avatar.blushColor, hex => state.avatar.blushColor = hex));
+      } else if (activeSkinTab === "eyeshadow") {
+        area.appendChild(renderItemGrid("eyeshadow", EYESHADOW_STYLES, "eyeshadowStyle"));
+        area.appendChild(renderColorRow("Màu phấn mắt (Miễn phí):", EYESHADOW_COLORS, state.avatar.eyeshadowColor, hex => state.avatar.eyeshadowColor = hex));
+      } else if (activeSkinTab === "accessory") {
+        area.appendChild(renderItemGrid("accessory", ACCESSORIES, "accessory"));
+      } else if (activeSkinTab === "background") {
+        area.appendChild(renderItemGrid("background", BACKGROUNDS, "background"));
+      }
+    }
+
+    function randomizeAvatar() {
+      sfx.win();
+      const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+      state.avatar.skinColor = pick(SKIN_TONES).hex;
+      state.avatar.hairColor = pick(HAIR_COLORS);
+      state.avatar.eyeColor = pick(EYE_COLORS);
+      state.avatar.blushColor = pick(BLUSH_COLORS);
+      state.avatar.eyeshadowColor = pick(EYESHADOW_COLORS);
+      state.avatar.hairStyle = pick(HAIR_STYLES.filter(i => isUnlocked("hair", i.id, i.price))).id;
+      state.avatar.top = pick(TOPS.filter(i => isUnlocked("top", i.id, i.price))).id;
+      state.avatar.bottom = pick(BOTTOMS.filter(i => isUnlocked("bottom", i.id, i.price))).id;
+      state.avatar.socks = pick(SOCKS.filter(i => isUnlocked("socks", i.id, i.price))).id;
+      state.avatar.shoes = pick(SHOES.filter(i => isUnlocked("shoes", i.id, i.price))).id;
+      state.avatar.eyeStyle = pick(EYE_STYLES.filter(i => isUnlocked("eyes", i.id, i.price))).id;
+      state.avatar.eyebrowStyle = pick(EYEBROW_STYLES.filter(i => isUnlocked("eyebrows", i.id, i.price))).id;
+      state.avatar.noseStyle = pick(NOSE_STYLES.filter(i => isUnlocked("nose", i.id, i.price))).id;
+      state.avatar.mouthStyle = pick(MOUTH_STYLES.filter(i => isUnlocked("mouth", i.id, i.price))).id;
+      state.avatar.blushStyle = pick(BLUSH_STYLES.filter(i => isUnlocked("blush", i.id, i.price))).id;
+      state.avatar.eyeshadowStyle = pick(EYESHADOW_STYLES.filter(i => isUnlocked("eyeshadow", i.id, i.price))).id;
+      state.avatar.accessory = pick(ACCESSORIES.filter(i => isUnlocked("accessory", i.id, i.price))).id;
+      state.avatar.background = pick(BACKGROUNDS.filter(i => isUnlocked("background", i.id, i.price))).id;
+      saveState(); refreshAllAvatars(); renderSkinBuilder();
+      showToast("Đã phối phong cách ngẫu nhiên!");
+    }
+
+    function openLoginModal() {
+      document.getElementById("loginNameInput").value = state.userName === "Khách" ? "" : state.userName;
+      document.getElementById("loginModal").classList.remove("hidden");
+    }
+
+    document.getElementById("btnOpenAccount").onclick = () => { sfx.click(); openLoginModal(); };
+    document.getElementById("btnConfirmLogin").onclick = () => {
+      const name = document.getElementById("loginNameInput").value.trim() || "Khách";
+      state = loadUserState(name);
+      saveState(); sfx.win();
+      document.getElementById("loginModal").classList.add("hidden");
+      updateHeaderUI(); refreshAllAvatars();
+      if (currentScreen === "skin") renderSkinBuilder();
+      showToast(`Chào mừng ${state.userName}! Tiến độ đã sẵn sàng.`);
+    };
+
+    document.getElementById("btnExportCode").onclick = () => {
+      try {
+        const code = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+        const ta = document.createElement("textarea");
+        ta.value = code;
+        ta.className = "w-full h-24 p-2 rounded-xl border-2 border-sky-300 text-[11px] font-mono bg-sky-50";
+        ta.readOnly = true;
+        showModal({
+          icon: "📋",
+          title: "Mã sao lưu tài khoản",
+          message: "Copy đoạn mã này cất vào ghi chú để mang tiến độ sang máy khác hoặc link mới:",
+          customEl: ta,
+          buttons: [
+            { text: "Copy mã ngay", className: "btn-candy w-full py-2.5 rounded-xl bg-sky-500 text-white font-black text-sm", onClick: () => { ta.select(); document.execCommand("copy"); showToast("Đã copy mã sao lưu!"); } },
+            { text: "Đóng", className: "btn-candy w-full py-2 rounded-xl bg-slate-100 text-slate-700 font-black text-sm" }
+          ]
+        });
+      } catch (e) { showToast("Không tạo được mã sao lưu!"); }
+    };
+
+    document.getElementById("btnImportCode").onclick = () => {
+      const ta = document.createElement("textarea");
+      ta.placeholder = "Dán mã sao lưu vào đây...";
+      ta.className = "w-full h-24 p-2 rounded-xl border-2 border-emerald-300 text-[11px] font-mono bg-emerald-50";
+      showModal({
+        icon: "📥",
+        title: "Khôi phục từ mã",
+        message: "Dán mã sao lưu cũ của cậu để lấy lại toàn bộ xu và đồ đã mua:",
+        customEl: ta,
+        buttons: [
+          {
+            text: "Khôi phục ngay",
+            className: "btn-candy w-full py-2.5 rounded-xl bg-emerald-500 text-white font-black text-sm",
+            onClick: () => {
+              try {
+                const decoded = JSON.parse(decodeURIComponent(escape(atob(ta.value.trim()))));
+                if (!decoded || !decoded.avatar) throw new Error();
+                state = { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...decoded, avatar: { ...DEFAULT_STATE.avatar, ...(decoded.avatar || {}) } };
+                saveState();
+                document.getElementById("loginModal").classList.add("hidden");
+                updateHeaderUI(); refreshAllAvatars();
+                if (currentScreen === "skin") renderSkinBuilder();
+                sfx.win(); showToast(`Đã khôi phục tài khoản ${state.userName}!`);
+              } catch (e) { showToast("Mã sao lưu không hợp lệ!"); }
+            }
+          },
+          { text: "Hủy", className: "btn-candy w-full py-2 rounded-xl bg-slate-100 text-slate-700 font-black text-sm" }
+        ]
+      });
+    };
+
+    document.getElementById("btnBuyHeartTop").onclick = () => { sfx.click(); openBuyHeartModal(); };
+    document.getElementById("btnUseHint").onclick = useHint;
+    document.getElementById("btnRandomAvatar").onclick = randomizeAvatar;
+    document.getElementById("btnNextQuestion").onclick = () => { sfx.click(); renderQuizQuestion(); updateHeaderUI(); };
+    document.getElementById("btnSoundToggle").onclick = () => {
+      state.soundOn = !state.soundOn; saveState(); updateHeaderUI(); if (state.soundOn) sfx.click();
+    };
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.onclick = () => { sfx.click(); switchScreen(btn.dataset.nav); };
+    });
+
+    window.onload = () => {
+      refillAndShuffleDeck();
+      const lastUser = localStorage.getItem(LAST_USER_KEY);
+      if (lastUser) {
+        state = loadUserState(lastUser);
+        switchScreen("quiz");
+      } else {
+        switchScreen("quiz");
+        openLoginModal();
+      }
+    };
   </script>
 </body>
 </html>
+```
