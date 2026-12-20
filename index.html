@@ -3,78 +3,172 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cosplay Mini Game</title>
+  <title>Cosplay Studio</title>
   <style>
-    body { font-family: system-ui, sans-serif; background: #16141f; color: #f5f3ff; margin: 0; padding: 20px; }
-    .app { max-width: 480px; margin: 0 auto; background: #231f33; border-radius: 16px; padding: 20px; }
-    .bar { height: 12px; background: #3b3554; border-radius: 999px; overflow: hidden; margin: 8px 0 16px; }
-    .fill { height: 100%; background: #a855f7; transition: width .25s; }
-    .stage { background: #181524; border-radius: 12px; padding: 24px; text-align: center; margin-bottom: 16px; }
-    .avatar { width: 96px; height: 96px; border-radius: 50%; margin: 0 auto 12px; display: grid; place-items: center; font-size: 40px; border: 4px solid #f472b6; }
-    .row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-    button { background: #7c3aed; color: #fff; border: 0; border-radius: 10px; padding: 9px 12px; cursor: pointer; font-weight: 600; }
-    button.sec { background: #3b3554; }
-    .admin { margin-top: 14px; padding: 12px; border: 1px dashed #c084fc; border-radius: 12px; display: none; }
-    .admin.open { display: block; }
+    :root { --bg: #120f1d; --card: #1f1a30; --accent: #ec4899; --accent2: #8b5cf6; --text: #f8f7ff; --muted: #b7b0d1; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, sans-serif; background: radial-gradient(circle at top, #2a1d4a, var(--bg) 60%); color: var(--text); padding: 16px; }
+    .app { max-width: 480px; margin: 0 auto; display: grid; gap: 14px; }
+    .card { background: var(--card); border: 1px solid rgba(255,255,255,.08); border-radius: 18px; padding: 16px; }
+    .hud { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+    .stat { background: rgba(0,0,0,.25); border-radius: 12px; padding: 10px 6px; }
+    .stat b { display: block; font-size: 18px; color: #f9a8d4; }
+    .energy-bar { height: 10px; background: rgba(255,255,255,.12); border-radius: 999px; overflow: hidden; margin-top: 8px; }
+    .energy-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #38bdf8, #ec4899); transition: width .25s; }
+    .stage { position: relative; height: 240px; border-radius: 16px; background: linear-gradient(180deg, #2e1f47, #171226); display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; border: 1px solid rgba(255,255,255,.12); }
+    .aura { position: absolute; width: 170px; height: 170px; border-radius: 50%; filter: blur(26px); opacity: .55; transition: background .3s; }
+    .char { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 4px; transition: transform .2s; }
+    .char.pop { transform: scale(1.06); }
+    .hair-back { width: 112px; height: 116px; border-radius: 56px 56px 26px 26px; position: absolute; top: -10px; z-index: 1; transition: background .25s; }
+    .head { position: relative; z-index: 2; width: 78px; height: 82px; border-radius: 40px; background: #ffe4d6; display: grid; place-items: center; font-size: 26px; box-shadow: inset 0 -6px 0 rgba(0,0,0,.08); }
+    .outfit { position: relative; z-index: 2; width: 118px; height: 74px; border-radius: 26px 26px 14px 14px; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 24px; font-weight: 700; box-shadow: 0 8px 20px rgba(0,0,0,.35); }
+    .prop { position: relative; z-index: 3; margin-top: 6px; font-size: 13px; padding: 4px 12px; border-radius: 999px; background: rgba(0,0,0,.45); }
+    .group-title { font-size: 13px; color: var(--muted); margin: 0 0 8px; font-weight: 600; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    button { border: 0; border-radius: 12px; padding: 10px 8px; font-weight: 600; color: var(--text); background: #332a52; cursor: pointer; transition: transform .1s, background .2s; }
+    button:active { transform: scale(.97); }
+    button.active { background: linear-gradient(135deg, var(--accent), var(--accent2)); box-shadow: 0 4px 14px rgba(236,72,153,.35); }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .snap { background: linear-gradient(135deg, #f43f5e, #a855f7); }
+    .gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .shot { background: rgba(0,0,0,.28); border-radius: 12px; padding: 8px; text-align: center; font-size: 12px; border: 1px solid rgba(255,255,255,.08); }
+    .msg { font-size: 13px; color: #fbcfe8; min-height: 18px; text-align: center; }
   </style>
 </head>
 <body>
   <div class="app">
-    <h2>Cosplay Studio</h2>
-    <div>Năng lượng: <span id="energyText">100</span>/100 | Điểm: <span id="scoreText">0</span></div>
-    <div class="bar"><div class="fill" id="energyBar" style="width:100%"></div></div>
-
-    <div class="stage">
-      <div class="avatar" id="avatar" style="background:#ec4899">✨</div>
-      <div id="outfitLabel">Trang phục: Học đường</div>
-      <div id="hairLabel">Tóc: Hồng pastel</div>
-    </div>
-
-    <div class="row">
-      <button onclick="setOutfit('Học đường', '🎀')">Học đường</button>
-      <button onclick="setOutfit('Cyberpunk', '🕶️')">Cyberpunk</button>
-      <button onclick="setOutfit('Cổ trang', '🏮')">Cổ trang</button>
-    </div>
-
-    <div class="row">
-      <button class="sec" onclick="setHair('Hồng pastel', '#ec4899')">Tóc hồng</button>
-      <button class="sec" onclick="setHair('Xanh băng', '#38bdf8')">Tóc xanh</button>
-      <button class="sec" onclick="setHair('Vàng nắng', '#facc15')">Tóc vàng</button>
-    </div>
-
-    <div class="row">
-      <button onclick="pose()">Chụp ảnh (-20 năng lượng)</button>
-      <button class="sec" onclick="toggleAdmin()">Admin Menu</button>
-    </div>
-
-    <div class="admin" id="adminPanel">
-      <strong>Menu Admin</strong>
-      <div class="row" style="margin-top:8px">
-        <button onclick="setEnergy(100)">Full năng lượng</button>
-        <button onclick="addScore(500)">+500 điểm</button>
+    <div class="card">
+      <div class="hud">
+        <div class="stat"><span style="font-size:12px;color:var(--muted)">Điểm</span><b id="score">0</b></div>
+        <div class="stat"><span style="font-size:12px;color:var(--muted)">Ảnh đã chụp</span><b id="shots">0</b></div>
+        <div class="stat"><span style="font-size:12px;color:var(--muted)">Năng lượng</span><b id="energyText">100/100</b></div>
       </div>
+      <div class="energy-bar"><div class="energy-fill" id="energyBar"></div></div>
+    </div>
+
+    <div class="card">
+      <div class="stage">
+        <div class="aura" id="aura"></div>
+        <div class="char" id="char">
+          <div class="hair-back" id="hairBack"></div>
+          <div class="head">｡•ᴗ•｡</div>
+          <div class="outfit" id="outfitBox">🎀</div>
+          <div class="prop" id="propBadge">Sẵn sàng lên sân khấu</div>
+        </div>
+      </div>
+      <p class="msg" id="msg">Chọn set đồ & màu tóc khớp chủ đề để nhận điểm combo!</p>
+
+      <p class="group-title">Trang phục</p>
+      <div class="grid" id="outfitBtns"></div>
+
+      <p class="group-title">Màu tóc</p>
+      <div class="grid" id="hairBtns"></div>
+
+      <div class="actions">
+        <button class="snap" onclick="takePhoto()">📸 Chụp ảnh (-25 NL)</button>
+        <button onclick="restEnergy()">⚡ Nghỉ ngơi (+40 NL)</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <p class="group-title">Album Cosplay (tự lưu trên máy)</p>
+      <div class="gallery" id="gallery"></div>
     </div>
   </div>
 
   <script>
-    let energy = 100, score = 0, outfit = 'Học đường', prop = '🎀', hair = 'Hồng pastel';
+    const OUTFITS = [
+      { id: 'school', name: 'Học đường', icon: '🎀', color: '#3b82f6', match: 'pink' },
+      { id: 'cyber', name: 'Cyber', icon: '🕶️', color: '#06b6d4', match: 'cyan' },
+      { id: 'royal', name: 'Cổ trang', icon: '🏮', color: '#e11d48', match: 'gold' }
+    ];
+    const HAIRS = [
+      { id: 'pink', name: 'Hồng phấn', color: '#f472b6' },
+      { id: 'cyan', name: 'Xanh băng', color: '#38bdf8' },
+      { id: 'gold', name: 'Vàng nắng', color: '#facc15' }
+    ];
+
+    const state = JSON.parse(localStorage.getItem('cosplay_studio_v2') || 'null') || {
+      score: 0, shots: 0, energy: 100, outfitId: 'school', hairId: 'pink', album: []
+    };
+
+    function save() { localStorage.setItem('cosplay_studio_v2', JSON.stringify(state)); }
+
     function render() {
-      document.getElementById('energyText').textContent = energy;
-      document.getElementById('energyBar').style.width = energy + '%';
-      document.getElementById('scoreText').textContent = score;
-      document.getElementById('outfitLabel').textContent = 'Trang phục: ' + outfit;
-      document.getElementById('hairLabel').textContent = 'Tóc: ' + hair;
-      document.getElementById('avatar').textContent = prop;
+      const o = OUTFITS.find(x => x.id === state.outfitId) || OUTFITS[0];
+      const h = HAIRS.find(x => x.id === state.hairId) || HAIRS[0];
+
+      document.getElementById('score').textContent = state.score;
+      document.getElementById('shots').textContent = state.shots;
+      document.getElementById('energyText').textContent = `${state.energy}/100`;
+      document.getElementById('energyBar').style.width = `${state.energy}%`;
+
+      document.getElementById('hairBack').style.background = h.color;
+      document.getElementById('aura').style.background = h.color;
+      document.getElementById('outfitBox').style.background = o.color;
+      document.getElementById('outfitBox').textContent = o.icon;
+
+      const isCombo = o.match === h.id;
+      document.getElementById('propBadge').textContent = isCombo
+        ? `✨ Combo ${o.name} + ${h.name}`
+        : `${o.name} · ${h.name}`;
+
+      const oWrap = document.getElementById('outfitBtns');
+      oWrap.innerHTML = '';
+      OUTFITS.forEach(item => {
+        const b = document.createElement('button');
+        b.textContent = `${item.icon} ${item.name}`;
+        if (item.id === o.id) b.className = 'active';
+        b.onclick = () => { state.outfitId = item.id; save(); render(); };
+        oWrap.appendChild(b);
+      });
+
+      const hWrap = document.getElementById('hairBtns');
+      hWrap.innerHTML = '';
+      HAIRS.forEach(item => {
+        const b = document.createElement('button');
+        b.textContent = item.name;
+        if (item.id === h.id) b.className = 'active';
+        b.onclick = () => { state.hairId = item.id; save(); render(); };
+        hWrap.appendChild(b);
+      });
+
+      const g = document.getElementById('gallery');
+      g.innerHTML = state.album.length ? '' : '<div class="shot" style="grid-column:1/-1;color:var(--muted)">Chưa có ảnh nào</div>';
+      state.album.slice(0, 6).forEach(s => {
+        const d = document.createElement('div');
+        d.className = 'shot';
+        d.innerHTML = `<div style="font-size:22px">${s.icon}</div><div>${s.label}</div><b>+${s.pts}đ</b>`;
+        g.appendChild(d);
+      });
     }
-    function setOutfit(name, icon) { outfit = name; prop = icon; render(); }
-    function setHair(name, color) { hair = name; document.getElementById('avatar').style.background = color; render(); }
-    function pose() {
-      if (energy < 20) return alert('Hết năng lượng rồi! Mở Admin Menu để nạp thêm nhé.');
-      energy -= 20; score += 100; render();
+
+    function takePhoto() {
+      if (state.energy < 25) {
+        document.getElementById('msg').textContent = 'Hết năng lượng rồi, bấm Nghỉ ngơi để hồi nhé!';
+        return;
+      }
+      const o = OUTFITS.find(x => x.id === state.outfitId);
+      const h = HAIRS.find(x => x.id === state.hairId);
+      const pts = o.match === h.id ? 120 : 60;
+      state.energy -= 25;
+      state.score += pts;
+      state.shots += 1;
+      state.album.unshift({ icon: o.icon, label: o.name, pts });
+      const ch = document.getElementById('char');
+      ch.classList.remove('pop'); void ch.offsetWidth; ch.classList.add('pop');
+      document.getElementById('msg').textContent = o.match === h.id
+        ? `Tuyệt! Combo khớp tông nhận +${pts} điểm.`
+        : `Đã lưu ảnh vào album (+${pts} điểm).`;
+      save(); render();
     }
-    function toggleAdmin() { document.getElementById('adminPanel').classList.toggle('open'); }
-    function setEnergy(v) { energy = v; render(); }
-    function addScore(v) { score += v; render(); }
+
+    function restEnergy() {
+      state.energy = Math.min(100, state.energy + 40);
+      document.getElementById('msg').textContent = 'Đã hồi +40 năng lượng!';
+      save(); render();
+    }
+
     render();
   </script>
 </body>
